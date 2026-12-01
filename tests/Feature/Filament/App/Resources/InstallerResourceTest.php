@@ -26,11 +26,11 @@ it('can render the index page', function (): void {
 it('exposes the expected table columns', function (): void {
     $table = livewire(ManageInstallers::class);
 
-    foreach (['name', 'email', 'phone', 'created_at', 'updated_at', 'deleted_at'] as $column) {
+    foreach (['name', 'email', 'phone', 'city', 'status', 'created_at', 'updated_at', 'deleted_at'] as $column) {
         $table->assertTableColumnExists($column);
     }
 
-    foreach (['name', 'email', 'phone'] as $column) {
+    foreach (['name', 'email', 'phone', 'city', 'status'] as $column) {
         $table->assertTableColumnVisible($column);
     }
 });
@@ -48,6 +48,42 @@ it('can create an installer', function (): void {
         'name' => 'Rossi Impianti',
         'team_id' => $this->team->id,
     ]);
+});
+
+it('can create an installer with detailed fields', function (): void {
+    livewire(ManageInstallers::class)
+        ->callAction('create', data: [
+            'name' => 'Termoidraulica Bianchi',
+            'type' => 'ditta_individuale',
+            'partita_iva' => '12345678901',
+            'status' => 'attivo',
+            'rating' => 5,
+        ])
+        ->assertHasNoActionErrors();
+
+    $this->assertDatabaseHas(Installer::class, [
+        'name' => 'Termoidraulica Bianchi',
+        'type' => 'ditta_individuale',
+        'partita_iva' => '12345678901',
+        'status' => 'attivo',
+        'team_id' => $this->team->id,
+    ]);
+
+    $installer = Installer::query()->where('name', 'Termoidraulica Bianchi')->first();
+
+    expect($installer->rating)->toBe(5);
+});
+
+it('casts array and scalar fields', function (): void {
+    $record = Installer::factory()->recycle([$this->user, $this->team])->create([
+        'zones' => ['Lombardia', 'Veneto'],
+        'specializations' => ['Idraulico'],
+        'rating' => 4,
+    ]);
+
+    expect($record->fresh()->zones)->toBe(['Lombardia', 'Veneto'])
+        ->and($record->fresh()->specializations)->toBe(['Idraulico'])
+        ->and($record->fresh()->rating)->toBe(4);
 });
 
 it('can edit an installer', function (): void {
