@@ -54,6 +54,12 @@ final class NoteResource extends Resource
         return __('filament/resources/note.navigation_label');
     }
 
+    #[Override]
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return NoteForm::get($schema);

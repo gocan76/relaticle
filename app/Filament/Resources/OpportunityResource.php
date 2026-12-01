@@ -139,6 +139,12 @@ final class OpportunityResource extends Resource
         return __('filament/resources/opportunity.navigation_label');
     }
 
+    #[Override]
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
+
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()

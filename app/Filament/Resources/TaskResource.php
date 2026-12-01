@@ -33,6 +33,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Collection;
+use Override;
 use Relaticle\CustomFields\Contracts\ValueResolvers;
 
 final class TaskResource extends Resource
@@ -60,6 +61,12 @@ final class TaskResource extends Resource
     public static function getNavigationLabel(): string
     {
         return __('filament/resources/task.navigation_label');
+    }
+
+    #[Override]
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
     }
 
     public static function form(Schema $schema): Schema
