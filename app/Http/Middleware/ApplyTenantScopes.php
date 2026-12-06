@@ -11,6 +11,7 @@ use App\Models\Installer;
 use App\Models\Note;
 use App\Models\Opportunity;
 use App\Models\People;
+use App\Models\Product;
 use App\Models\Quotation;
 use App\Models\Scopes\TeamScope;
 use App\Models\Supplier;
@@ -41,6 +42,7 @@ final readonly class ApplyTenantScopes
         Note::addGlobalScope(new TeamScope);
         Installer::addGlobalScope(new TeamScope);
         Supplier::addGlobalScope(new TeamScope);
+        Product::addGlobalScope(new TeamScope);
         EmailCampaign::addGlobalScope(new TeamScope);
         EmailCampaignRecipient::addGlobalScope(new TeamScope);
         Quotation::addGlobalScope(new TeamScope);
