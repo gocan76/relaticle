@@ -18,6 +18,9 @@ return [
         'areas' => [
             'title' => 'Zones du devis',
         ],
+        'attachments' => [
+            'title' => 'Pièces jointes',
+        ],
     ],
 
     'areas' => [
@@ -69,6 +72,11 @@ return [
             'unit_price' => 'Prix unitaire',
             'price_per_meter' => 'Prix au mètre',
             'price_per_square_meter' => 'Prix au m²',
+        ],
+        'attachments' => [
+            'label' => 'Pièces jointes',
+            'name' => 'Fichier',
+            'size' => 'Taille',
         ],
     ],
 

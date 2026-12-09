@@ -19,6 +19,9 @@ return [
         'areas' => [
             'title' => 'Quotation Areas',
         ],
+        'attachments' => [
+            'title' => 'Attachments',
+        ],
     ],
 
     'areas' => [
@@ -70,6 +73,11 @@ return [
             'unit_price' => 'Unit price',
             'price_per_meter' => 'Price per meter',
             'price_per_square_meter' => 'Price per m²',
+        ],
+        'attachments' => [
+            'label' => 'Attachments',
+            'name' => 'File',
+            'size' => 'Size',
         ],
     ],
 

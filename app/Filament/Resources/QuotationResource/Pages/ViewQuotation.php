@@ -15,6 +15,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 final class ViewQuotation extends ViewRecord
 {
@@ -104,6 +105,27 @@ final class ViewQuotation extends ViewRecord
                         ->weight('bold'),
                 ])
                 ->columns(2),
+
+            Section::make(__('filament/resources/quotation.sections.attachments.title'))
+                ->schema([
+                    RepeatableEntry::make('attachments')
+                        ->state(fn (Quotation $record): array => $record->getMedia('attachments')
+                            ->map(fn (Media $media): array => [
+                                'name' => $media->name,
+                                'size' => $media->human_readable_size,
+                                'url' => $media->getUrl(),
+                            ])
+                            ->all())
+                        ->hiddenLabel()
+                        ->schema([
+                            TextEntry::make('name')
+                                ->label(__('filament/resources/quotation.fields.attachments.name'))
+                                ->url(fn (array $record): ?string => $record['url'] ?? null)
+                                ->openUrlInNewTab(),
+                            TextEntry::make('size')
+                                ->label(__('filament/resources/quotation.fields.attachments.size')),
+                        ]),
+                ]),
         ]);
     }
 }

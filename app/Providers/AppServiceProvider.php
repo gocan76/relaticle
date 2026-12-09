@@ -30,6 +30,7 @@ use App\Models\Opportunity;
 use App\Models\Passport\AuthCode as McpAuthCode;
 use App\Models\People;
 use App\Models\PersonalAccessToken;
+use App\Models\Quotation;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
@@ -423,6 +424,7 @@ final class AppServiceProvider extends ServiceProvider
             'opportunity' => Opportunity::class,
             'task' => Task::class,
             'note' => Note::class,
+            'quotation' => Quotation::class,
             'system_administrator' => SystemAdministrator::class,
             'custom_field' => CustomField::class,
             'blog_post' => Post::class,

@@ -26,6 +26,7 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -103,6 +104,25 @@ final class QuotationResource extends Resource
             Section::make(__('filament/resources/quotation.sections.areas.title'))
                 ->schema(self::areaFields())
                 ->columns(2),
+
+            Section::make(__('filament/resources/quotation.sections.attachments.title'))
+                ->schema([
+                    SpatieMediaLibraryFileUpload::make('attachments')
+                        ->label(__('filament/resources/quotation.fields.attachments.label'))
+                        ->collection('attachments')
+                        ->multiple()
+                        ->reorderable()
+                        ->openable()
+                        ->downloadable()
+                        ->acceptedFileTypes([
+                            'application/pdf',
+                            'image/jpeg',
+                            'image/png',
+                            'image/webp',
+                        ])
+                        ->maxSize(10240)
+                        ->columnSpanFull(),
+                ]),
         ]);
     }
 

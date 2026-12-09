@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\Quotation;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Spatie\MediaLibrary\MediaCollections\Exceptions\FileUnacceptableForCollection;
+
+mutates(Quotation::class);
+
+test('quotation stores attachments in the attachments collection', function (): void {
+    Storage::fake('public');
+
+    $quotation = Quotation::factory()->create();
+
+    $quotation
+        ->addMedia(UploadedFile::fake()->image('foto.png'))
+        ->toMediaCollection('attachments');
+
+    $media = $quotation->getMedia('attachments');
+
+    expect($media)->toHaveCount(1)
+        ->and($media->first()->collection_name)->toBe('attachments')
+        ->and($media->first()->file_name)->toBe('foto.png')
+        ->and($media->first()->mime_type)->toBe('image/png');
+
+    Storage::disk('public')->assertExists("{$media->first()->getKey()}/{$media->first()->file_name}");
+});
+
+test('quotation accepts pdf attachments', function (): void {
+    Storage::fake('public');
+
+    $quotation = Quotation::factory()->create();
+
+    $media = $quotation
+        ->addMediaFromString("%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF")
+        ->usingFileName('offerta.pdf')
+        ->toMediaCollection('attachments');
+
+    expect($media->mime_type)->toBe('application/pdf')
+        ->and($quotation->getMedia('attachments'))->toHaveCount(1);
+});
+
+test('quotation rejects attachments with a disallowed mime type', function (): void {
+    Storage::fake('public');
+
+    $quotation = Quotation::factory()->create();
+
+    $quotation
+        ->addMedia(UploadedFile::fake()->create('nota.txt', 1, 'text/plain'))
+        ->toMediaCollection('attachments');
+})->throws(FileUnacceptableForCollection::class);

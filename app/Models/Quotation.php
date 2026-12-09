@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
  * @property QuotationStatus $status
@@ -43,13 +45,14 @@ use Illuminate\Support\Carbon;
     'trasporto_amount',
     'team_id',
 ])]
-final class Quotation extends Model
+final class Quotation extends Model implements HasMedia
 {
     /** @use HasFactory<QuotationFactory> */
     use HasFactory;
 
     use HasTeam;
     use HasUlids;
+    use InteractsWithMedia;
 
     public const float IVA_RATE = 0.22;
 
@@ -67,6 +70,17 @@ final class Quotation extends Model
             'trasferta_amount' => 'decimal:2',
             'trasporto_amount' => 'decimal:2',
         ];
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('attachments')
+            ->acceptsMimeTypes([
+                'application/pdf',
+                'image/jpeg',
+                'image/png',
+                'image/webp',
+            ]);
     }
 
     /**
