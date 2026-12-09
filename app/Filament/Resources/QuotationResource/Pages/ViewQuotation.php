@@ -120,7 +120,7 @@ final class ViewQuotation extends ViewRecord
                         ->schema([
                             TextEntry::make('name')
                                 ->label(__('filament/resources/quotation.fields.attachments.name'))
-                                ->url(fn (array $record): ?string => $record['url'] ?? null)
+                                ->url(fn ($get): ?string => $get('url'))
                                 ->openUrlInNewTab(),
                             TextEntry::make('size')
                                 ->label(__('filament/resources/quotation.fields.attachments.size')),
