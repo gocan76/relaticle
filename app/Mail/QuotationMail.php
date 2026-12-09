@@ -18,7 +18,7 @@ final class QuotationMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public Quotation $quotation) {}
+    public function __construct(public Quotation $quotation, public string $message) {}
 
     public function envelope(): Envelope
     {
@@ -33,7 +33,10 @@ final class QuotationMail extends Mailable
     {
         return new Content(
             view: 'emails.quotation',
-            with: ['quotation' => $this->quotation],
+            with: [
+                'quotation' => $this->quotation,
+                'body' => $this->message,
+            ],
         );
     }
 

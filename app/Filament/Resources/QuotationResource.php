@@ -197,17 +197,26 @@ final class QuotationResource extends Resource
             ->icon('heroicon-o-paper-airplane')
             ->color('primary')
             ->visible(fn (Quotation $record): bool => $record->status === QuotationStatus::Draft)
-            ->requiresConfirmation()
             ->modalHeading(__('filament/resources/quotation.actions.send.confirm_heading'))
             ->modalDescription(fn (Quotation $record): string => __('filament/resources/quotation.actions.send.confirm_description', [
                 'company' => $record->company?->name ?? '',
             ]))
+            ->modalSubmitActionLabel(__('filament/resources/quotation.actions.send.label'))
+            ->form([
+                Textarea::make('message')
+                    ->label(__('filament/resources/quotation.actions.send.message_label'))
+                    ->default(__('filament/resources/quotation.actions.send.message_default'))
+                    ->required()
+                    ->autofocus()
+                    ->rows(6)
+                    ->columnSpanFull(),
+            ])
             ->successNotificationTitle(__('filament/resources/quotation.actions.send.success'))
-            ->action(function (Quotation $record): void {
+            ->action(function (Quotation $record, array $data): void {
                 /** @var User $user */
                 $user = auth()->user();
 
-                resolve(SendQuotation::class)->execute($user, $record);
+                resolve(SendQuotation::class)->execute($user, $record, $data['message']);
             });
     }
 

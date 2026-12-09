@@ -12,7 +12,7 @@ use App\Support\CompanyEmailResolver;
 
 final readonly class SendQuotation
 {
-    public function execute(User $user, Quotation $quotation): Quotation
+    public function execute(User $user, Quotation $quotation, string $message): Quotation
     {
         abort_unless($user->can('send', $quotation), 403);
 
@@ -33,7 +33,7 @@ final readonly class SendQuotation
             'sent_at' => now(),
         ]);
 
-        SendQuotationEmailJob::dispatch($quotation->getKey(), $email);
+        SendQuotationEmailJob::dispatch($quotation->getKey(), $email, $message);
 
         return $quotation->refresh();
     }

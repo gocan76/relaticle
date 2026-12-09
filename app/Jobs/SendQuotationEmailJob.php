@@ -19,6 +19,7 @@ final class SendQuotationEmailJob implements ShouldQueue
     public function __construct(
         public string $quotationId,
         public string $recipientEmail,
+        public string $message,
     ) {}
 
     public function handle(): void
@@ -31,6 +32,6 @@ final class SendQuotationEmailJob implements ShouldQueue
             return;
         }
 
-        Mail::to($this->recipientEmail)->send(new QuotationMail($quotation));
+        Mail::to($this->recipientEmail)->send(new QuotationMail($quotation, $this->message));
     }
 }
