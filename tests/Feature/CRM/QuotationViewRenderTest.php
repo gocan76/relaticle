@@ -31,5 +31,9 @@ test('view page renders a quotation with attachments', function (): void {
     Filament::setTenant($team);
 
     Livewire::test(ViewQuotation::class, ['record' => $quotation->getRouteKey()])
-        ->assertSuccessful();
+        ->assertSuccessful()
+        ->assertSee('doc. sopralluogo')
+        ->assertSee('Esecutivo')
+        ->assertDontSee('sections.sopralluogo.title')
+        ->assertDontSee('sections.esecutivo.title');
 });

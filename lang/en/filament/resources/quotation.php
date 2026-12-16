@@ -19,8 +19,11 @@ return [
         'areas' => [
             'title' => 'Quotation Areas',
         ],
-        'attachments' => [
-            'title' => 'Attachments',
+        'sopralluogo' => [
+            'title' => 'doc. sopralluogo',
+        ],
+        'esecutivo' => [
+            'title' => 'Esecutivo',
         ],
     ],
 
