@@ -83,6 +83,7 @@ final class Quotation extends Model implements HasMedia
 
         $this->addMediaCollection('attachments')->acceptsMimeTypes($mimeTypes);
         $this->addMediaCollection('esecutivo')->acceptsMimeTypes($mimeTypes);
+        $this->addMediaCollection('storico')->acceptsMimeTypes($mimeTypes);
     }
 
     /**

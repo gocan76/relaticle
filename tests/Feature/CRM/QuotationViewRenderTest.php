@@ -26,6 +26,7 @@ test('view page renders a quotation with attachments', function (): void {
 
     $quotation->addMedia(UploadedFile::fake()->image('foto.png'))->toMediaCollection('attachments');
     $quotation->addMedia(UploadedFile::fake()->image('esecutivo.png'))->toMediaCollection('esecutivo');
+    $quotation->addMedia(UploadedFile::fake()->image('storico.png'))->toMediaCollection('storico');
 
     $this->actingAs($user);
     Filament::setTenant($team);
@@ -34,6 +35,7 @@ test('view page renders a quotation with attachments', function (): void {
         ->assertSuccessful()
         ->assertSee('doc. sopralluogo')
         ->assertSee('Esecutivo')
+        ->assertSee('Storico')
         ->assertDontSee('sections.sopralluogo.title')
         ->assertDontSee('sections.esecutivo.title');
 });

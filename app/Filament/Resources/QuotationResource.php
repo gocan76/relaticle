@@ -95,26 +95,36 @@ final class QuotationResource extends Resource
                         ->label(__('filament/resources/quotation.fields.notes.label'))
                         ->columnSpanFull(),
                 ])
-                ->columns(2),
+                ->columns(2)
+                ->collapsible(),
 
             Section::make(__('filament/resources/quotation.sections.fornitura.title'))
                 ->schema([
                     self::fornituraRepeater(),
-                ]),
+                ])
+                ->collapsible(),
 
             Section::make(__('filament/resources/quotation.sections.areas.title'))
                 ->schema(self::areaFields())
-                ->columns(2),
+                ->columns(3)
+                ->collapsible(),
 
-            Grid::make(2)->schema([
+            Grid::make(3)->schema([
                 Section::make(__('filament/resources/quotation.sections.sopralluogo.title'))
                     ->schema([
                         self::mediaUploadField('attachments'),
-                    ]),
+                    ])
+                    ->collapsible(),
                 Section::make(__('filament/resources/quotation.sections.esecutivo.title'))
                     ->schema([
                         self::mediaUploadField('esecutivo'),
-                    ]),
+                    ])
+                    ->collapsible(),
+                Section::make(__('filament/resources/quotation.sections.storico.title'))
+                    ->schema([
+                        self::mediaUploadField('storico'),
+                    ])
+                    ->collapsible(),
             ]),
         ]);
     }

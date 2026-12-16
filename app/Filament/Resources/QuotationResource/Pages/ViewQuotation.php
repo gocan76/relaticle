@@ -57,7 +57,8 @@ final class ViewQuotation extends ViewRecord
                         ->label(__('filament/resources/quotation.fields.notes.label'))
                         ->columnSpanFull(),
                 ])
-                ->columns(2),
+                ->columns(2)
+                ->collapsible(),
 
             Section::make(__('filament/resources/quotation.sections.fornitura.title'))
                 ->schema([
@@ -85,7 +86,8 @@ final class ViewQuotation extends ViewRecord
                             TableColumn::make(__('filament/resources/quotation.fields.fornitura.unit_price')),
                             TableColumn::make(__('filament/resources/quotation.fields.total.label')),
                         ]),
-                ]),
+                ])
+                ->collapsible(),
 
             Section::make(__('filament/resources/quotation.sections.areas.title'))
                 ->schema([
@@ -105,17 +107,25 @@ final class ViewQuotation extends ViewRecord
                         ->numeric(2)
                         ->weight('bold'),
                 ])
-                ->columns(2),
+                ->columns(3)
+                ->collapsible(),
 
-            Grid::make(2)->schema([
+            Grid::make(3)->schema([
                 Section::make(__('filament/resources/quotation.sections.sopralluogo.title'))
                     ->schema([
                         self::mediaEntry('attachments'),
-                    ]),
+                    ])
+                    ->collapsible(),
                 Section::make(__('filament/resources/quotation.sections.esecutivo.title'))
                     ->schema([
                         self::mediaEntry('esecutivo'),
-                    ]),
+                    ])
+                    ->collapsible(),
+                Section::make(__('filament/resources/quotation.sections.storico.title'))
+                    ->schema([
+                        self::mediaEntry('storico'),
+                    ])
+                    ->collapsible(),
             ]),
         ]);
     }

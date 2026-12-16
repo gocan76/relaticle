@@ -25,6 +25,9 @@ return [
         'esecutivo' => [
             'title' => 'Esecutivo',
         ],
+        'storico' => [
+            'title' => 'Storico',
+        ],
     ],
 
     'areas' => [

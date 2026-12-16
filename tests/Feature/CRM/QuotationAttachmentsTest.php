@@ -77,3 +77,29 @@ test('quotation rejects esecutivo documents with a disallowed mime type', functi
         ->addMedia(UploadedFile::fake()->create('nota.txt', 1, 'text/plain'))
         ->toMediaCollection('esecutivo');
 })->throws(FileUnacceptableForCollection::class);
+
+test('quotation stores documents in the storico collection', function (): void {
+    Storage::fake('public');
+
+    $quotation = Quotation::factory()->create();
+
+    $quotation
+        ->addMedia(UploadedFile::fake()->image('storico.png'))
+        ->toMediaCollection('storico');
+
+    $media = $quotation->getMedia('storico');
+
+    expect($media)->toHaveCount(1)
+        ->and($media->first()->collection_name)->toBe('storico')
+        ->and($media->first()->file_name)->toBe('storico.png');
+});
+
+test('quotation rejects storico documents with a disallowed mime type', function (): void {
+    Storage::fake('public');
+
+    $quotation = Quotation::factory()->create();
+
+    $quotation
+        ->addMedia(UploadedFile::fake()->create('nota.txt', 1, 'text/plain'))
+        ->toMediaCollection('storico');
+})->throws(FileUnacceptableForCollection::class);
