@@ -37,57 +37,59 @@ final class ViewQuotation extends ViewRecord
     public function infolist(Schema $schema): Schema
     {
         return $schema->schema([
-            Section::make(__('filament/resources/quotation.sections.header.title'))
-                ->schema([
-                    TextEntry::make('number')
-                        ->label(__('filament/resources/quotation.fields.number.label')),
-                    TextEntry::make('company.name')
-                        ->label(__('filament/resources/quotation.fields.company.label')),
-                    TextEntry::make('status')
-                        ->label(__('filament/resources/quotation.fields.status.label'))
-                        ->badge()
-                        ->color(fn (QuotationStatus $state): string => $state->getColor()),
-                    TextEntry::make('issued_at')
-                        ->label(__('filament/resources/quotation.fields.issued_at.label'))
-                        ->date(),
-                    TextEntry::make('valid_until')
-                        ->label(__('filament/resources/quotation.fields.valid_until.label'))
-                        ->date(),
-                    TextEntry::make('notes')
-                        ->label(__('filament/resources/quotation.fields.notes.label'))
-                        ->columnSpanFull(),
-                ])
-                ->columns(2)
-                ->collapsible(),
+            Grid::make(2)->schema([
+                Section::make(__('filament/resources/quotation.sections.header.title'))
+                    ->schema([
+                        TextEntry::make('number')
+                            ->label(__('filament/resources/quotation.fields.number.label')),
+                        TextEntry::make('company.name')
+                            ->label(__('filament/resources/quotation.fields.company.label')),
+                        TextEntry::make('status')
+                            ->label(__('filament/resources/quotation.fields.status.label'))
+                            ->badge()
+                            ->color(fn (QuotationStatus $state): string => $state->getColor()),
+                        TextEntry::make('issued_at')
+                            ->label(__('filament/resources/quotation.fields.issued_at.label'))
+                            ->date(),
+                        TextEntry::make('valid_until')
+                            ->label(__('filament/resources/quotation.fields.valid_until.label'))
+                            ->date(),
+                        TextEntry::make('notes')
+                            ->label(__('filament/resources/quotation.fields.notes.label'))
+                            ->columnSpanFull(),
+                    ])
+                    ->columns(2)
+                    ->collapsible(),
 
-            Section::make(__('filament/resources/quotation.sections.fornitura.title'))
-                ->schema([
-                    RepeatableEntry::make('fornitura_items')
-                        ->state(fn (Quotation $record): array => $record->fornitura_items_with_totals)
-                        ->hiddenLabel()
-                        ->schema([
-                            TextEntry::make('description')
-                                ->hiddenLabel(),
-                            TextEntry::make('unit_label')
-                                ->hiddenLabel(),
-                            TextEntry::make('quantity')
-                                ->hiddenLabel(),
-                            TextEntry::make('unit_price')
-                                ->hiddenLabel()
-                                ->numeric(2),
-                            TextEntry::make('line_total')
-                                ->hiddenLabel()
-                                ->numeric(2),
-                        ])
-                        ->table([
-                            TableColumn::make(__('filament/resources/quotation.fields.fornitura.description')),
-                            TableColumn::make(__('filament/resources/quotation.fields.fornitura.unit')),
-                            TableColumn::make(__('filament/resources/quotation.fields.fornitura.quantity')),
-                            TableColumn::make(__('filament/resources/quotation.fields.fornitura.unit_price')),
-                            TableColumn::make(__('filament/resources/quotation.fields.total.label')),
-                        ]),
-                ])
-                ->collapsible(),
+                Section::make(__('filament/resources/quotation.sections.fornitura.title'))
+                    ->schema([
+                        RepeatableEntry::make('fornitura_items')
+                            ->state(fn (Quotation $record): array => $record->fornitura_items_with_totals)
+                            ->hiddenLabel()
+                            ->schema([
+                                TextEntry::make('description')
+                                    ->hiddenLabel(),
+                                TextEntry::make('unit_label')
+                                    ->hiddenLabel(),
+                                TextEntry::make('quantity')
+                                    ->hiddenLabel(),
+                                TextEntry::make('unit_price')
+                                    ->hiddenLabel()
+                                    ->numeric(2),
+                                TextEntry::make('line_total')
+                                    ->hiddenLabel()
+                                    ->numeric(2),
+                            ])
+                            ->table([
+                                TableColumn::make(__('filament/resources/quotation.fields.fornitura.description')),
+                                TableColumn::make(__('filament/resources/quotation.fields.fornitura.unit')),
+                                TableColumn::make(__('filament/resources/quotation.fields.fornitura.quantity')),
+                                TableColumn::make(__('filament/resources/quotation.fields.fornitura.unit_price')),
+                                TableColumn::make(__('filament/resources/quotation.fields.total.label')),
+                            ]),
+                    ])
+                    ->collapsible(),
+            ]),
 
             Section::make(__('filament/resources/quotation.sections.areas.title'))
                 ->schema([

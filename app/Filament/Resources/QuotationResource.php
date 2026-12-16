@@ -55,54 +55,56 @@ final class QuotationResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make(__('filament/resources/quotation.sections.header.title'))
-                ->schema([
-                    TextInput::make('number')
-                        ->label(__('filament/resources/quotation.fields.number.label'))
-                        ->disabled()
-                        ->visible(fn (?Quotation $record): bool => $record !== null),
-                    Select::make('company_id')
-                        ->label(__('filament/resources/quotation.fields.company.label'))
-                        ->relationship('company', 'name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
-                    Select::make('status')
-                        ->label(__('filament/resources/quotation.fields.status.label'))
-                        ->options(QuotationStatus::class)
-                        ->default(QuotationStatus::Draft)
-                        ->required(),
-                    Select::make('payment_name')
-                        ->label(__('filament/resources/quotation.fields.payment_name.label'))
-                        ->options([
-                            Quotation::PAYMENT_METHOD_DEPOSIT_50 => Quotation::PAYMENT_METHOD_DEPOSIT_50,
-                            'Bonifico bancario' => 'Bonifico bancario',
-                            'Contanti' => 'Contanti',
-                            'Rimessa diretta' => 'Rimessa diretta',
-                            'Ricevuta bancaria' => 'Ricevuta bancaria',
-                            'Assegno' => 'Assegno',
-                            'Carta di credito' => 'Carta di credito',
-                            'Bollettino postale' => 'Bollettino postale',
-                            'RID' => 'RID',
-                        ])
-                        ->searchable()
-                        ->nullable(),
-                    DatePicker::make('issued_at')
-                        ->label(__('filament/resources/quotation.fields.issued_at.label')),
-                    DatePicker::make('valid_until')
-                        ->label(__('filament/resources/quotation.fields.valid_until.label')),
-                    Textarea::make('notes')
-                        ->label(__('filament/resources/quotation.fields.notes.label'))
-                        ->columnSpanFull(),
-                ])
-                ->columns(2)
-                ->collapsible(),
+            Grid::make(2)->schema([
+                Section::make(__('filament/resources/quotation.sections.header.title'))
+                    ->schema([
+                        TextInput::make('number')
+                            ->label(__('filament/resources/quotation.fields.number.label'))
+                            ->disabled()
+                            ->visible(fn (?Quotation $record): bool => $record !== null),
+                        Select::make('company_id')
+                            ->label(__('filament/resources/quotation.fields.company.label'))
+                            ->relationship('company', 'name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
+                        Select::make('status')
+                            ->label(__('filament/resources/quotation.fields.status.label'))
+                            ->options(QuotationStatus::class)
+                            ->default(QuotationStatus::Draft)
+                            ->required(),
+                        Select::make('payment_name')
+                            ->label(__('filament/resources/quotation.fields.payment_name.label'))
+                            ->options([
+                                Quotation::PAYMENT_METHOD_DEPOSIT_50 => Quotation::PAYMENT_METHOD_DEPOSIT_50,
+                                'Bonifico bancario' => 'Bonifico bancario',
+                                'Contanti' => 'Contanti',
+                                'Rimessa diretta' => 'Rimessa diretta',
+                                'Ricevuta bancaria' => 'Ricevuta bancaria',
+                                'Assegno' => 'Assegno',
+                                'Carta di credito' => 'Carta di credito',
+                                'Bollettino postale' => 'Bollettino postale',
+                                'RID' => 'RID',
+                            ])
+                            ->searchable()
+                            ->nullable(),
+                        DatePicker::make('issued_at')
+                            ->label(__('filament/resources/quotation.fields.issued_at.label')),
+                        DatePicker::make('valid_until')
+                            ->label(__('filament/resources/quotation.fields.valid_until.label')),
+                        Textarea::make('notes')
+                            ->label(__('filament/resources/quotation.fields.notes.label'))
+                            ->columnSpanFull(),
+                    ])
+                    ->columns(2)
+                    ->collapsible(),
 
-            Section::make(__('filament/resources/quotation.sections.fornitura.title'))
-                ->schema([
-                    self::fornituraRepeater(),
-                ])
-                ->collapsible(),
+                Section::make(__('filament/resources/quotation.sections.fornitura.title'))
+                    ->schema([
+                        self::fornituraRepeater(),
+                    ])
+                    ->collapsible(),
+            ]),
 
             Section::make(__('filament/resources/quotation.sections.areas.title'))
                 ->schema(self::areaFields())
