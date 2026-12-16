@@ -89,7 +89,8 @@ final class ViewQuotation extends ViewRecord
                             ]),
                     ])
                     ->collapsible(),
-            ]),
+            ])
+                ->columnSpanFull(),
 
             Section::make(__('filament/resources/quotation.sections.areas.title'))
                 ->schema([
@@ -110,7 +111,8 @@ final class ViewQuotation extends ViewRecord
                         ->weight('bold'),
                 ])
                 ->columns(2)
-                ->collapsible(),
+                ->collapsible()
+                ->columnSpanFull(),
 
             Grid::make(3)->schema([
                 Section::make(__('filament/resources/quotation.sections.sopralluogo.title'))
@@ -128,7 +130,8 @@ final class ViewQuotation extends ViewRecord
                         self::mediaEntry('storico'),
                     ])
                     ->collapsible(),
-            ]),
+            ])
+                ->columnSpanFull(),
         ]);
     }
 

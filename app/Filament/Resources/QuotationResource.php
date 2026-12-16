@@ -104,12 +104,14 @@ final class QuotationResource extends Resource
                         self::fornituraRepeater(),
                     ])
                     ->collapsible(),
-            ]),
+            ])
+                ->columnSpanFull(),
 
             Section::make(__('filament/resources/quotation.sections.areas.title'))
                 ->schema(self::areaFields())
                 ->columns(2)
-                ->collapsible(),
+                ->collapsible()
+                ->columnSpanFull(),
 
             Grid::make(3)->schema([
                 Section::make(__('filament/resources/quotation.sections.sopralluogo.title'))
@@ -127,7 +129,8 @@ final class QuotationResource extends Resource
                         self::mediaUploadField('storico'),
                     ])
                     ->collapsible(),
-            ]),
+            ])
+                ->columnSpanFull(),
         ]);
     }
 
