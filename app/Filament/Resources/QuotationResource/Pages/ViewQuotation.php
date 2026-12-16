@@ -107,7 +107,7 @@ final class ViewQuotation extends ViewRecord
                         ->numeric(2)
                         ->weight('bold'),
                 ])
-                ->columns(3)
+                ->columns(2)
                 ->collapsible(),
 
             Grid::make(3)->schema([

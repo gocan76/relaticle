@@ -106,7 +106,7 @@ final class QuotationResource extends Resource
 
             Section::make(__('filament/resources/quotation.sections.areas.title'))
                 ->schema(self::areaFields())
-                ->columns(3)
+                ->columns(2)
                 ->collapsible(),
 
             Grid::make(3)->schema([
