@@ -25,6 +25,7 @@ test('view page renders a quotation with attachments', function (): void {
     ]);
 
     $quotation->addMedia(UploadedFile::fake()->image('foto.png'))->toMediaCollection('attachments');
+    $quotation->addMedia(UploadedFile::fake()->image('esecutivo.png'))->toMediaCollection('esecutivo');
 
     $this->actingAs($user);
     Filament::setTenant($team);

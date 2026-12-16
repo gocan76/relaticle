@@ -18,8 +18,11 @@ return [
         'areas' => [
             'title' => 'Zones du devis',
         ],
-        'attachments' => [
-            'title' => 'Pièces jointes',
+        'sopralluogo' => [
+            'title' => 'doc. sopralluogo',
+        ],
+        'esecutivo' => [
+            'title' => 'Esecutivo',
         ],
     ],
 
@@ -74,7 +77,6 @@ return [
             'price_per_square_meter' => 'Prix au m²',
         ],
         'attachments' => [
-            'label' => 'Pièces jointes',
             'name' => 'Fichier',
             'size' => 'Taille',
         ],

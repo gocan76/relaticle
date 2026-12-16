@@ -75,7 +75,6 @@ return [
             'price_per_square_meter' => 'Price per m²',
         ],
         'attachments' => [
-            'label' => 'Attachments',
             'name' => 'File',
             'size' => 'Size',
         ],

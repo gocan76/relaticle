@@ -13,6 +13,7 @@ use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\RepeatableEntry\TableColumn;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -106,26 +107,37 @@ final class ViewQuotation extends ViewRecord
                 ])
                 ->columns(2),
 
-            Section::make(__('filament/resources/quotation.sections.attachments.title'))
-                ->schema([
-                    RepeatableEntry::make('attachments')
-                        ->state(fn (Quotation $record): array => $record->getMedia('attachments')
-                            ->map(fn (Media $media): array => [
-                                'name' => $media->name,
-                                'size' => $media->human_readable_size,
-                                'url' => $media->getUrl(),
-                            ])
-                            ->all())
-                        ->hiddenLabel()
-                        ->schema([
-                            TextEntry::make('name')
-                                ->label(__('filament/resources/quotation.fields.attachments.name'))
-                                ->url(fn ($get): ?string => $get('url'))
-                                ->openUrlInNewTab(),
-                            TextEntry::make('size')
-                                ->label(__('filament/resources/quotation.fields.attachments.size')),
-                        ]),
-                ]),
+            Grid::make(2)->schema([
+                Section::make(__('filament/resources/quotation.sections.sopralluogo.title'))
+                    ->schema([
+                        self::mediaEntry('attachments'),
+                    ]),
+                Section::make(__('filament/resources/quotation.sections.esecutivo.title'))
+                    ->schema([
+                        self::mediaEntry('esecutivo'),
+                    ]),
+            ]),
         ]);
+    }
+
+    private static function mediaEntry(string $collection): RepeatableEntry
+    {
+        return RepeatableEntry::make($collection)
+            ->state(fn (Quotation $record): array => $record->getMedia($collection)
+                ->map(fn (Media $media): array => [
+                    'name' => $media->name,
+                    'size' => $media->human_readable_size,
+                    'url' => $media->getUrl(),
+                ])
+                ->all())
+            ->hiddenLabel()
+            ->schema([
+                TextEntry::make('name')
+                    ->label(__('filament/resources/quotation.fields.attachments.name'))
+                    ->url(fn ($get): ?string => $get('url'))
+                    ->openUrlInNewTab(),
+                TextEntry::make('size')
+                    ->label(__('filament/resources/quotation.fields.attachments.size')),
+            ]);
     }
 }

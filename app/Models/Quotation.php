@@ -74,13 +74,15 @@ final class Quotation extends Model implements HasMedia
 
     public function registerMediaCollections(): void
     {
-        $this->addMediaCollection('attachments')
-            ->acceptsMimeTypes([
-                'application/pdf',
-                'image/jpeg',
-                'image/png',
-                'image/webp',
-            ]);
+        $mimeTypes = [
+            'application/pdf',
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+        ];
+
+        $this->addMediaCollection('attachments')->acceptsMimeTypes($mimeTypes);
+        $this->addMediaCollection('esecutivo')->acceptsMimeTypes($mimeTypes);
     }
 
     /**

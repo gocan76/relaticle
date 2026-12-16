@@ -30,6 +30,7 @@ use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -105,24 +106,16 @@ final class QuotationResource extends Resource
                 ->schema(self::areaFields())
                 ->columns(2),
 
-            Section::make(__('filament/resources/quotation.sections.attachments.title'))
-                ->schema([
-                    SpatieMediaLibraryFileUpload::make('attachments')
-                        ->label(__('filament/resources/quotation.fields.attachments.label'))
-                        ->collection('attachments')
-                        ->multiple()
-                        ->reorderable()
-                        ->openable()
-                        ->downloadable()
-                        ->acceptedFileTypes([
-                            'application/pdf',
-                            'image/jpeg',
-                            'image/png',
-                            'image/webp',
-                        ])
-                        ->maxSize(10240)
-                        ->columnSpanFull(),
-                ]),
+            Grid::make(2)->schema([
+                Section::make(__('filament/resources/quotation.sections.sopralluogo.title'))
+                    ->schema([
+                        self::mediaUploadField('attachments'),
+                    ]),
+                Section::make(__('filament/resources/quotation.sections.esecutivo.title'))
+                    ->schema([
+                        self::mediaUploadField('esecutivo'),
+                    ]),
+            ]),
         ]);
     }
 
@@ -319,6 +312,25 @@ final class QuotationResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->with('company');
+    }
+
+    private static function mediaUploadField(string $collection): SpatieMediaLibraryFileUpload
+    {
+        return SpatieMediaLibraryFileUpload::make($collection)
+            ->collection($collection)
+            ->hiddenLabel()
+            ->multiple()
+            ->reorderable()
+            ->openable()
+            ->downloadable()
+            ->acceptedFileTypes([
+                'application/pdf',
+                'image/jpeg',
+                'image/png',
+                'image/webp',
+            ])
+            ->maxSize(10240)
+            ->columnSpanFull();
     }
 
     private static function fornituraRepeater(): Repeater
