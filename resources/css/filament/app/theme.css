@@ -444,9 +444,20 @@
     @apply rounded-xl;
 }
 
-/* FilePond items: show the full file name, insertion date and size on one
-   wrapping line, and hide the separate size line so it can never overflow
-   the row box. */
+/* FilePond items: show name, date and size on one wrapping line, and make each
+   row and its gray panel grow with the content so long names never overflow. */
+.fi-fo-file-upload .filepond--item,
+.fi-fo-file-upload .filepond--file-wrapper,
+.fi-fo-file-upload .filepond--file {
+    height: auto !important;
+}
+
+.fi-fo-file-upload .filepond--panel {
+    height: auto !important;
+    top: 0;
+    bottom: 0;
+}
+
 .fi-fo-file-upload .filepond--file-info-main {
     white-space: normal;
     word-break: break-word;
