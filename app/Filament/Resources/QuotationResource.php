@@ -417,10 +417,8 @@ final class QuotationResource extends Resource
                 $name = self::mediaDisplayName($media);
 
                 if (($createdAt = $media->getAttributeValue('created_at')) instanceof DateTimeInterface) {
-                    $name .= ' — '.$createdAt->format('d/m/Y H:i');
+                    $name .= "\n" . $createdAt->format('d/m/Y H:i');
                 }
-
-                $name .= ' · '.$media->human_readable_size;
 
                 return [
                     'name' => $name,

@@ -444,8 +444,8 @@
     @apply rounded-xl;
 }
 
-/* FilePond items: show name, date and size on one wrapping line, and make each
-   row and its gray panel grow with the content so long names never overflow. */
+/* FilePond items: name on the first line, insertion date on the next, and the
+   size on its own line — all inside a gray panel that grows with the content. */
 .fi-fo-file-upload .filepond--item,
 .fi-fo-file-upload .filepond--file-wrapper,
 .fi-fo-file-upload .filepond--file {
@@ -459,12 +459,8 @@
 }
 
 .fi-fo-file-upload .filepond--file-info-main {
-    white-space: normal;
+    white-space: pre-line;
     word-break: break-word;
-}
-
-.fi-fo-file-upload .filepond--file-info-sub {
-    display: none !important;
 }
 
 /* Rich Editor */
