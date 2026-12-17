@@ -445,7 +445,13 @@
 }
 
 /* FilePond items: reveal the full file name and insertion date instead of
-   truncating them with an ellipsis. The list layout keeps row spacing uniform. */
+   truncating them with an ellipsis, and let each row grow to fit its content
+   so the name and the size line are never cut off. */
+.fi-fo-file-upload .filepond--item {
+    height: auto !important;
+    min-height: 3.5rem;
+}
+
 .fi-fo-file-upload .filepond--file-info-main {
     white-space: normal;
     word-break: break-word;
