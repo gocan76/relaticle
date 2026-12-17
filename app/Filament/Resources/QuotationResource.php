@@ -420,6 +420,8 @@ final class QuotationResource extends Resource
                     $name .= ' — '.$createdAt->format('d/m/Y H:i');
                 }
 
+                $name .= ' · '.$media->human_readable_size;
+
                 return [
                     'name' => $name,
                     'size' => $media->getAttributeValue('size'),
