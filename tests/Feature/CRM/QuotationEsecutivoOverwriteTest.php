@@ -13,6 +13,36 @@ use Livewire\Livewire;
 
 mutates(Quotation::class);
 
+test('esecutivo upload saves a new file when no duplicate exists', function (): void {
+    Storage::fake('public');
+
+    $pdfContent = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF";
+
+    $user = User::factory()->withTeam()->create();
+    $team = $user->currentTeam;
+    $company = Company::factory()->create(['team_id' => $team->getKey()]);
+    $quotation = Quotation::factory()->create([
+        'team_id' => $team->getKey(),
+        'company_id' => $company->getKey(),
+    ]);
+
+    $this->actingAs($user);
+    Filament::setTenant($team);
+
+    $upload = UploadedFile::fake()->createWithContent('documento.pdf', $pdfContent);
+
+    Livewire::test(ViewQuotation::class, ['record' => $quotation->getRouteKey()])
+        ->mountAction('edit')
+        ->set('mountedActions.0.data.esecutivo', [$upload])
+        ->assertMountedActionModalSee('Edit')
+        ->callMountedAction();
+
+    $media = $quotation->fresh()->getMedia('esecutivo');
+
+    expect($media)->toHaveCount(1)
+        ->and($media->first()->name)->toBe('documento');
+});
+
 test('esecutivo upload overwrites an existing file with the same name', function (): void {
     Storage::fake('public');
 

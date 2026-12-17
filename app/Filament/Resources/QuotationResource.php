@@ -378,7 +378,8 @@ final class QuotationResource extends Resource
         }
 
         return $record->getMedia('esecutivo')
-            ->map(static fn (Media $media): string => mb_strtolower((string) $media->getAttributeValue('name')))
+            ->pluck('name')
+            ->map(static fn (mixed $name): string => mb_strtolower((string) $name))
             ->filter()
             ->intersect($incomingNames)
             ->isNotEmpty();
