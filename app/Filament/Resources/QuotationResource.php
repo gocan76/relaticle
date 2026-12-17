@@ -37,6 +37,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -199,6 +200,7 @@ final class QuotationResource extends Resource
     public static function editAction(): EditAction
     {
         return EditAction::make()
+            ->modalWidth(Width::SevenExtraLarge)
             ->requiresConfirmation(fn (Component $livewire): bool => (bool) data_get($livewire, 'confirmEsecutivoOverwrite', false))
             ->modalDescription(fn (Component $livewire): ?string => (bool) data_get($livewire, 'confirmEsecutivoOverwrite', false)
                 ? (string) __('filament/resources/quotation.actions.edit.overwrite_description')
