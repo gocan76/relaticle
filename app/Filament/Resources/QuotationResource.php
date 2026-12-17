@@ -368,6 +368,7 @@ final class QuotationResource extends Resource
             ->collection($collection)
             ->hiddenLabel()
             ->multiple()
+            ->panelLayout('list')
             ->reorderable()
             ->openable()
             ->downloadable()
