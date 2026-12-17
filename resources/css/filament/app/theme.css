@@ -444,6 +444,19 @@
     @apply rounded-xl;
 }
 
+/* FilePond items: reveal the full file name and insertion date instead of
+   truncating them with an ellipsis. */
+.fi-fo-file-upload .filepond--item {
+    min-height: 5rem;
+}
+
+.fi-fo-file-upload .filepond--file-info-main {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    word-break: break-word;
+}
+
 /* Rich Editor */
 .fi-rich-editor {
     @apply rounded-xl;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources;
 
 use App\Actions\Quotation\SendQuotation;
+use App\Actions\Quotation\StoreEsecutivoMedia;
 use App\Actions\Quotation\UpdateQuotation;
 use App\Enums\QuotationArea;
 use App\Enums\QuotationItemUnit;
@@ -16,6 +17,7 @@ use App\Models\User;
 use App\Services\EasyfattXmlExporter;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Closure;
+use DateTimeInterface;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
@@ -43,10 +45,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use League\Flysystem\UnableToCheckFileExistence;
+use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 final class QuotationResource extends Resource
 {
@@ -196,31 +199,31 @@ final class QuotationResource extends Resource
     public static function editAction(): EditAction
     {
         return EditAction::make()
-            ->requiresConfirmation(fn (ViewQuotation $livewire): bool => $livewire->confirmEsecutivoOverwrite)
-            ->modalDescription(fn (ViewQuotation $livewire): ?string => $livewire->confirmEsecutivoOverwrite
-                ? __('filament/resources/quotation.actions.edit.overwrite_description')
+            ->requiresConfirmation(fn (Component $livewire): bool => (bool) data_get($livewire, 'confirmEsecutivoOverwrite', false))
+            ->modalDescription(fn (Component $livewire): ?string => (bool) data_get($livewire, 'confirmEsecutivoOverwrite', false)
+                ? (string) __('filament/resources/quotation.actions.edit.overwrite_description')
                 : null)
-            ->beforeFormValidated(function (Action $action, ViewQuotation $livewire, Quotation $record): void {
+            ->beforeFormValidated(function (Action $action, Component $livewire, Quotation $record): void {
                 if (! self::hasDuplicateEsecutivoFiles($record, data_get($livewire, 'mountedActions.0.data.esecutivo', []))) {
-                    $livewire->confirmEsecutivoOverwrite = false;
+                    data_set($livewire, 'confirmEsecutivoOverwrite', false);
 
                     return;
                 }
 
-                if ($livewire->confirmEsecutivoOverwrite) {
+                if (data_get($livewire, 'confirmEsecutivoOverwrite', false)) {
                     return;
                 }
 
-                $livewire->confirmEsecutivoOverwrite = true;
+                data_set($livewire, 'confirmEsecutivoOverwrite', true);
                 $action->halt();
             })
-            ->using(function (Quotation $record, array $data, ViewQuotation $livewire): Quotation {
+            ->using(function (Quotation $record, array $data, Component $livewire): Quotation {
                 /** @var User $user */
                 $user = auth()->user();
 
                 $quotation = resolve(UpdateQuotation::class)->execute($user, $record, $data);
 
-                $livewire->confirmEsecutivoOverwrite = false;
+                data_set($livewire, 'confirmEsecutivoOverwrite', false);
 
                 return $quotation;
             });
@@ -235,7 +238,7 @@ final class QuotationResource extends Resource
             ->visible(fn (Quotation $record): bool => $record->status === QuotationStatus::Draft)
             ->modalHeading(__('filament/resources/quotation.actions.send.confirm_heading'))
             ->modalDescription(fn (Quotation $record): string => __('filament/resources/quotation.actions.send.confirm_description', [
-                'company' => $record->company?->name ?? '',
+                'company' => optional($record->company)->name ?? '',
             ]))
             ->modalSubmitActionLabel(__('filament/resources/quotation.actions.send.label'))
             ->form([
@@ -373,7 +376,54 @@ final class QuotationResource extends Resource
                 'image/webp',
             ])
             ->maxSize(10240)
-            ->columnSpanFull();
+            ->columnSpanFull()
+            ->getUploadedFileUsing(static function (SpatieMediaLibraryFileUpload $component, string $file): ?array {
+                $record = $component->getRecord();
+
+                if (! $record instanceof Model) {
+                    return null;
+                }
+
+                $media = $record->getRelationValue('media')->firstWhere('uuid', $file);
+
+                if (! $media instanceof Media) {
+                    return null;
+                }
+
+                $url = null;
+
+                if ($component->getVisibility() === 'private') {
+                    $conversion = $component->getConversion();
+
+                    try {
+                        $url = $media->getTemporaryUrl(
+                            now()->addMinutes(config('filament.temporary_file_url_expiry_minutes', 30))->endOfHour(),
+                            (filled($conversion) && $media->hasGeneratedConversion($conversion)) ? $conversion : '',
+                        );
+                    } catch (Throwable $exception) {
+                        // This driver does not support creating temporary URLs.
+                    }
+                }
+
+                if ($component->getConversion() && $media->hasGeneratedConversion($component->getConversion())) {
+                    $url ??= $media->getUrl($component->getConversion());
+                }
+
+                $url ??= $media->getUrl();
+
+                $name = self::mediaDisplayName($media);
+
+                if (($createdAt = $media->getAttributeValue('created_at')) instanceof DateTimeInterface) {
+                    $name .= ' — '.$createdAt->format('d/m/Y H:i');
+                }
+
+                return [
+                    'name' => $name,
+                    'size' => $media->getAttributeValue('size'),
+                    'type' => $media->getAttributeValue('mime_type'),
+                    'url' => Str::sanitizeUrl($url),
+                ];
+            });
 
         if ($collection === 'esecutivo') {
             $field->saveUploadedFileUsing(self::overwriteEsecutivoFile());
@@ -382,9 +432,21 @@ final class QuotationResource extends Resource
         return $field;
     }
 
+    public static function mediaDisplayName(Media $media): string
+    {
+        $name = (string) ($media->getAttributeValue('name') ?: $media->getAttributeValue('file_name'));
+        $extension = pathinfo((string) $media->getAttributeValue('file_name'), PATHINFO_EXTENSION);
+
+        if ($extension !== '' && ! str_ends_with($name, ".{$extension}")) {
+            $name .= ".{$extension}";
+        }
+
+        return $name;
+    }
+
     private static function hasDuplicateEsecutivoFiles(Quotation $record, mixed $state): bool
     {
-        $incomingNames = collect($state)
+        $incomingNames = collect((array) $state)
             ->filter(static fn (mixed $file): bool => $file instanceof TemporaryUploadedFile)
             ->map(static fn (TemporaryUploadedFile $file): string => mb_strtolower(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)))
             ->filter()
@@ -405,7 +467,7 @@ final class QuotationResource extends Resource
     private static function overwriteEsecutivoFile(): Closure
     {
         return static function (SpatieMediaLibraryFileUpload $component, TemporaryUploadedFile $file, ?Model $record): ?string {
-            if (! $record instanceof HasMedia) {
+            if (! $record instanceof Quotation) {
                 return $component->getUploadedFileNameForStorage($file);
             }
 
@@ -417,25 +479,20 @@ final class QuotationResource extends Resource
                 return null;
             }
 
-            $collection = $component->getCollection() ?? 'default';
-            $incomingName = mb_strtolower(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
-
-            $record->getMedia($collection)
-                ->filter(static fn (Media $media): bool => mb_strtolower((string) $media->getAttributeValue('name')) === $incomingName)
-                ->each(static function (Media $media): void {
-                    $media->delete();
-                });
-
-            $media = $record->addMediaFromString($file->get())
-                ->addCustomHeaders([...['ContentType' => $file->getMimeType()], ...$component->getCustomHeaders()])
-                ->usingFileName($component->getUploadedFileNameForStorage($file))
-                ->usingName($component->getMediaName($file) ?? pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME))
-                ->storingConversionsOnDisk($component->getConversionsDisk() ?? '')
-                ->withCustomProperties($component->getCustomProperties($file))
-                ->withManipulations($component->getManipulations())
-                ->withResponsiveImagesIf($component->hasResponsiveImages())
-                ->withProperties($component->getProperties())
-                ->toMediaCollection($collection, $component->getDiskName());
+            $media = resolve(StoreEsecutivoMedia::class)->execute(
+                $record,
+                $file,
+                $component->getCollection() ?? 'default',
+                $component->getUploadedFileNameForStorage($file),
+                $component->getMediaName($file) ?? pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
+                $component->getConversionsDisk() ?? '',
+                $component->getCustomHeaders(),
+                $component->getCustomProperties($file),
+                $component->getManipulations(),
+                $component->hasResponsiveImages(),
+                $component->getProperties(),
+                $component->getDiskName(),
+            );
 
             return $media->getAttributeValue('uuid');
         };
@@ -479,7 +536,7 @@ final class QuotationResource extends Resource
     }
 
     /**
-     * @return list<TextInput>
+     * @return array<int, TextInput>
      */
     private static function areaFields(): array
     {

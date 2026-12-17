@@ -36,6 +36,8 @@ test('view page renders a quotation with attachments', function (): void {
         ->assertSee('doc. sopralluogo')
         ->assertSee('Esecutivo')
         ->assertSee('Storico')
+        ->assertSee('foto.png')
+        ->assertSee('Added on')
         ->assertDontSee('sections.sopralluogo.title')
         ->assertDontSee('sections.esecutivo.title');
 });

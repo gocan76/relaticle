@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\QuotationResource\Pages;
 
 use App\Actions\Quotation\StoreQuotation;
+use App\Filament\Concerns\ConfirmsEsecutivoOverwrite;
 use App\Filament\Resources\QuotationResource;
 use App\Models\Quotation;
 use App\Models\User;
@@ -14,6 +15,8 @@ use Filament\Support\Enums\Size;
 
 final class ListQuotations extends ListRecords
 {
+    use ConfirmsEsecutivoOverwrite;
+
     /** @var class-string<QuotationResource> */
     protected static string $resource = QuotationResource::class;
 

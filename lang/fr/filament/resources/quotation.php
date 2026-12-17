@@ -82,6 +82,7 @@ return [
         'attachments' => [
             'name' => 'Fichier',
             'size' => 'Taille',
+            'created_at' => 'Ajouté le',
         ],
     ],
 

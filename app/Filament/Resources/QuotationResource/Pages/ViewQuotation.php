@@ -6,6 +6,7 @@ namespace App\Filament\Resources\QuotationResource\Pages;
 
 use App\Enums\QuotationArea;
 use App\Enums\QuotationStatus;
+use App\Filament\Concerns\ConfirmsEsecutivoOverwrite;
 use App\Filament\Resources\QuotationResource;
 use App\Models\Quotation;
 use Filament\Actions\DeleteAction;
@@ -20,10 +21,10 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 final class ViewQuotation extends ViewRecord
 {
+    use ConfirmsEsecutivoOverwrite;
+
     /** @var class-string<QuotationResource> */
     protected static string $resource = QuotationResource::class;
-
-    public bool $confirmEsecutivoOverwrite = false;
 
     protected function getHeaderActions(): array
     {
@@ -142,9 +143,10 @@ final class ViewQuotation extends ViewRecord
         return RepeatableEntry::make($collection)
             ->state(fn (Quotation $record): array => $record->getMedia($collection)
                 ->map(fn (Media $media): array => [
-                    'name' => $media->name,
+                    'name' => QuotationResource::mediaDisplayName($media),
                     'size' => $media->human_readable_size,
                     'url' => $media->getUrl(),
+                    'created_at' => $media->getAttributeValue('created_at'),
                 ])
                 ->all())
             ->hiddenLabel()
@@ -153,6 +155,9 @@ final class ViewQuotation extends ViewRecord
                     ->label(__('filament/resources/quotation.fields.attachments.name'))
                     ->url(fn ($get): ?string => $get('url'))
                     ->openUrlInNewTab(),
+                TextEntry::make('created_at')
+                    ->label(__('filament/resources/quotation.fields.attachments.created_at'))
+                    ->dateTime('d/m/Y H:i'),
                 TextEntry::make('size')
                     ->label(__('filament/resources/quotation.fields.attachments.size')),
             ]);
