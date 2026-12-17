@@ -43,7 +43,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use League\Flysystem\UnableToCheckFileExistence;
-use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -197,15 +196,33 @@ final class QuotationResource extends Resource
     public static function editAction(): EditAction
     {
         return EditAction::make()
-            ->requiresConfirmation(fn (Quotation $record, Component $livewire): bool => self::hasDuplicateEsecutivoFiles($record, data_get($livewire, 'mountedActions.0.data.esecutivo', [])))
-            ->modalDescription(fn (Quotation $record, Component $livewire): ?string => self::hasDuplicateEsecutivoFiles($record, data_get($livewire, 'mountedActions.0.data.esecutivo', []))
+            ->requiresConfirmation(fn (ViewQuotation $livewire): bool => $livewire->confirmEsecutivoOverwrite)
+            ->modalDescription(fn (ViewQuotation $livewire): ?string => $livewire->confirmEsecutivoOverwrite
                 ? __('filament/resources/quotation.actions.edit.overwrite_description')
                 : null)
-            ->using(function (Quotation $record, array $data): Quotation {
+            ->beforeFormValidated(function (Action $action, ViewQuotation $livewire, Quotation $record): void {
+                if (! self::hasDuplicateEsecutivoFiles($record, data_get($livewire, 'mountedActions.0.data.esecutivo', []))) {
+                    $livewire->confirmEsecutivoOverwrite = false;
+
+                    return;
+                }
+
+                if ($livewire->confirmEsecutivoOverwrite) {
+                    return;
+                }
+
+                $livewire->confirmEsecutivoOverwrite = true;
+                $action->halt();
+            })
+            ->using(function (Quotation $record, array $data, ViewQuotation $livewire): Quotation {
                 /** @var User $user */
                 $user = auth()->user();
 
-                return resolve(UpdateQuotation::class)->execute($user, $record, $data);
+                $quotation = resolve(UpdateQuotation::class)->execute($user, $record, $data);
+
+                $livewire->confirmEsecutivoOverwrite = false;
+
+                return $quotation;
             });
     }
 

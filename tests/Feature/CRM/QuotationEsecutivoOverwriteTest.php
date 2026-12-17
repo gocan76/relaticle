@@ -34,7 +34,6 @@ test('esecutivo upload saves a new file when no duplicate exists', function (): 
     Livewire::test(ViewQuotation::class, ['record' => $quotation->getRouteKey()])
         ->mountAction('edit')
         ->set('mountedActions.0.data.esecutivo', [$upload])
-        ->assertMountedActionModalSee('Edit')
         ->callMountedAction();
 
     $media = $quotation->fresh()->getMedia('esecutivo');
@@ -43,7 +42,7 @@ test('esecutivo upload saves a new file when no duplicate exists', function (): 
         ->and($media->first()->name)->toBe('documento');
 });
 
-test('esecutivo upload overwrites an existing file with the same name', function (): void {
+test('esecutivo upload asks for confirmation and overwrites an existing file with the same name', function (): void {
     Storage::fake('public');
 
     $pdfContent = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF";
@@ -66,11 +65,15 @@ test('esecutivo upload overwrites an existing file with the same name', function
 
     $upload = UploadedFile::fake()->createWithContent('documento.pdf', $pdfContent);
 
-    Livewire::test(ViewQuotation::class, ['record' => $quotation->getRouteKey()])
+    $livewire = Livewire::test(ViewQuotation::class, ['record' => $quotation->getRouteKey()])
         ->mountAction('edit')
-        ->set('mountedActions.0.data.esecutivo', [$upload])
-        ->assertMountedActionModalSee('A file with the same name already exists in Esecutivo. Do you want to overwrite it?')
-        ->callMountedAction();
+        ->set('mountedActions.0.data.esecutivo', [$upload]);
+
+    $livewire->callMountedAction()
+        ->assertActionMounted('edit')
+        ->assertMountedActionModalSee('A file with the same name already exists in Esecutivo. Do you want to overwrite it?');
+
+    $livewire->callMountedAction();
 
     $media = $quotation->fresh()->getMedia('esecutivo');
 

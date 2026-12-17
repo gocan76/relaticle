@@ -23,6 +23,8 @@ final class ViewQuotation extends ViewRecord
     /** @var class-string<QuotationResource> */
     protected static string $resource = QuotationResource::class;
 
+    public bool $confirmEsecutivoOverwrite = false;
+
     protected function getHeaderActions(): array
     {
         return [
