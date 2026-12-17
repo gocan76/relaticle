@@ -414,7 +414,7 @@ final class QuotationResource extends Resource
 
                 $url ??= $media->getUrl();
 
-                $name = self::mediaDisplayName($media);
+                $name = Str::limit(self::mediaDisplayName($media), 50, '…');
 
                 if (($createdAt = $media->getAttributeValue('created_at')) instanceof DateTimeInterface) {
                     $name .= "\n" . $createdAt->format('d/m/Y H:i');
