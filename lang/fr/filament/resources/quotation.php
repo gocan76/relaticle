@@ -103,6 +103,9 @@ return [
             'message_default' => 'Veuillez trouver ci-joint le devis demandé.',
             'no_email' => 'Cette entreprise n\'a pas d\'adresse email enregistrée.',
         ],
+        'edit' => [
+            'overwrite_description' => 'Un fichier portant le même nom existe déjà dans Esecutivo. Voulez-vous le remplacer ?',
+        ],
     ],
 
     'pages' => [

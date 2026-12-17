@@ -104,6 +104,9 @@ return [
             'message_default' => 'Please find attached the requested quotation.',
             'no_email' => 'This company has no email address on file.',
         ],
+        'edit' => [
+            'overwrite_description' => 'A file with the same name already exists in Esecutivo. Do you want to overwrite it?',
+        ],
     ],
 
     'pages' => [

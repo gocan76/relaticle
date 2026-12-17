@@ -15,6 +15,7 @@ use App\Models\Quotation;
 use App\Models\User;
 use App\Services\EasyfattXmlExporter;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
@@ -38,8 +39,14 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use League\Flysystem\UnableToCheckFileExistence;
+use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class QuotationResource extends Resource
@@ -190,6 +197,10 @@ final class QuotationResource extends Resource
     public static function editAction(): EditAction
     {
         return EditAction::make()
+            ->requiresConfirmation(fn (Quotation $record, Component $livewire): bool => self::hasDuplicateEsecutivoFiles($record, data_get($livewire, 'mountedActions.0.data.esecutivo', [])))
+            ->modalDescription(fn (Quotation $record, Component $livewire): ?string => self::hasDuplicateEsecutivoFiles($record, data_get($livewire, 'mountedActions.0.data.esecutivo', []))
+                ? __('filament/resources/quotation.actions.edit.overwrite_description')
+                : null)
             ->using(function (Quotation $record, array $data): Quotation {
                 /** @var User $user */
                 $user = auth()->user();
@@ -331,7 +342,7 @@ final class QuotationResource extends Resource
 
     private static function mediaUploadField(string $collection): SpatieMediaLibraryFileUpload
     {
-        return SpatieMediaLibraryFileUpload::make($collection)
+        $field = SpatieMediaLibraryFileUpload::make($collection)
             ->collection($collection)
             ->hiddenLabel()
             ->multiple()
@@ -346,6 +357,70 @@ final class QuotationResource extends Resource
             ])
             ->maxSize(10240)
             ->columnSpanFull();
+
+        if ($collection === 'esecutivo') {
+            $field->saveUploadedFileUsing(self::overwriteEsecutivoFile());
+        }
+
+        return $field;
+    }
+
+    private static function hasDuplicateEsecutivoFiles(Quotation $record, mixed $state): bool
+    {
+        $incomingNames = collect($state)
+            ->filter(static fn (mixed $file): bool => $file instanceof TemporaryUploadedFile)
+            ->map(static fn (TemporaryUploadedFile $file): string => mb_strtolower(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)))
+            ->filter()
+            ->unique();
+
+        if ($incomingNames->isEmpty()) {
+            return false;
+        }
+
+        return $record->getMedia('esecutivo')
+            ->map(static fn (Media $media): string => mb_strtolower((string) $media->getAttributeValue('name')))
+            ->filter()
+            ->intersect($incomingNames)
+            ->isNotEmpty();
+    }
+
+    private static function overwriteEsecutivoFile(): Closure
+    {
+        return static function (SpatieMediaLibraryFileUpload $component, TemporaryUploadedFile $file, ?Model $record): ?string {
+            if (! $record instanceof HasMedia) {
+                return $component->getUploadedFileNameForStorage($file);
+            }
+
+            try {
+                if (! $file->exists()) {
+                    return null;
+                }
+            } catch (UnableToCheckFileExistence) {
+                return null;
+            }
+
+            $collection = $component->getCollection() ?? 'default';
+            $incomingName = mb_strtolower(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
+
+            $record->getMedia($collection)
+                ->filter(static fn (Media $media): bool => mb_strtolower((string) $media->getAttributeValue('name')) === $incomingName)
+                ->each(static function (Media $media): void {
+                    $media->delete();
+                });
+
+            $media = $record->addMediaFromString($file->get())
+                ->addCustomHeaders([...['ContentType' => $file->getMimeType()], ...$component->getCustomHeaders()])
+                ->usingFileName($component->getUploadedFileNameForStorage($file))
+                ->usingName($component->getMediaName($file) ?? pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME))
+                ->storingConversionsOnDisk($component->getConversionsDisk() ?? '')
+                ->withCustomProperties($component->getCustomProperties($file))
+                ->withManipulations($component->getManipulations())
+                ->withResponsiveImagesIf($component->hasResponsiveImages())
+                ->withProperties($component->getProperties())
+                ->toMediaCollection($collection, $component->getDiskName());
+
+            return $media->getAttributeValue('uuid');
+        };
     }
 
     private static function fornituraRepeater(): Repeater
