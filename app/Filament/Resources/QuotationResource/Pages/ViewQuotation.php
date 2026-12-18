@@ -142,7 +142,13 @@ final class ViewQuotation extends ViewRecord
     {
         return RepeatableEntry::make($collection)
             ->state(fn (Quotation $record): array => $record->getMedia($collection)
+                ->sortBy(
+                    static fn (Media $media): string => mb_strtolower(QuotationResource::mediaDisplayName($media)),
+                    SORT_NATURAL,
+                )
+                ->values()
                 ->map(fn (Media $media): array => [
+                    'version' => QuotationResource::mediaVersion($media),
                     'name' => QuotationResource::mediaDisplayName($media),
                     'size' => $media->human_readable_size,
                     'url' => $media->getUrl(),
@@ -151,6 +157,11 @@ final class ViewQuotation extends ViewRecord
                 ->all())
             ->hiddenLabel()
             ->schema([
+                ...($collection === 'storico' ? [
+                    TextEntry::make('version')
+                        ->label(__('filament/resources/quotation.fields.attachments.version'))
+                        ->visible(fn (?string $state): bool => filled($state)),
+                ] : []),
                 TextEntry::make('name')
                     ->label(__('filament/resources/quotation.fields.attachments.name'))
                     ->url(fn ($get): ?string => $get('url'))

@@ -56,6 +56,8 @@ final class Quotation extends Model implements HasMedia
 
     public const float IVA_RATE = 0.22;
 
+    public const string ESECUTIVO_VERSION_PROPERTY = 'esecutivo_version';
+
     public const string PAYMENT_METHOD_DEPOSIT_50 = 'Acconto 50% alla conferma - saldo alla consegna B.B.';
 
     protected function casts(): array
@@ -97,8 +99,8 @@ final class Quotation extends Model implements HasMedia
     public function getFornituraAmountAttribute(): float
     {
         return round(array_sum(array_map(
-            fn (array $item): float => $this->parseQuantity($item['quantity'] ?? null)
-                * $this->parseDecimal($item['unit_price'] ?? null),
+            fn (array $item): float => $this->parseQuantity($item['quantity'])
+                * $this->parseDecimal($item['unit_price']),
             $this->fornitura_items ?? [],
         )), 2);
     }
@@ -136,15 +138,15 @@ final class Quotation extends Model implements HasMedia
     {
         return array_map(function (array $item): array {
             $unit = $item['unit'] ?? null;
-            $unitPrice = $this->parseDecimal($item['unit_price'] ?? null);
+            $unitPrice = $this->parseDecimal($item['unit_price']);
 
             return [
-                'description' => (string) ($item['description'] ?? ''),
+                'description' => (string) $item['description'],
                 'unit' => $unit,
                 'unit_label' => QuotationItemUnit::tryFrom((string) $unit)?->getLabel() ?? $unit,
-                'quantity' => (string) ($item['quantity'] ?? ''),
+                'quantity' => (string) $item['quantity'],
                 'unit_price' => $unitPrice,
-                'line_total' => round($this->parseQuantity($item['quantity'] ?? null) * $unitPrice, 2),
+                'line_total' => round($this->parseQuantity($item['quantity']) * $unitPrice, 2),
             ];
         }, $this->fornitura_items ?? []);
     }

@@ -32,13 +32,10 @@ final readonly class StoreEsecutivoMedia
     ): Media {
         $incomingName = mb_strtolower(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
 
-        $quotation->getMedia($collection)
-            ->filter(static fn (Media $media): bool => mb_strtolower((string) $media->getAttributeValue('name')) === $incomingName)
-            ->each(static function (Media $media): void {
-                $media->delete();
-            });
+        $replacedMedia = $quotation->getMedia($collection)
+            ->filter(static fn (Media $media): bool => mb_strtolower((string) $media->getAttributeValue('name')) === $incomingName);
 
-        return $quotation->addMediaFromString((string) $file->get())
+        $storedMedia = $quotation->addMediaFromString((string) $file->get())
             ->addCustomHeaders([...['ContentType' => $file->getMimeType()], ...$customHeaders])
             ->usingFileName($fileName)
             ->usingName($name)
@@ -48,5 +45,36 @@ final readonly class StoreEsecutivoMedia
             ->withResponsiveImagesIf($responsiveImages)
             ->withProperties($properties)
             ->toMediaCollection($collection, $diskName);
+
+        $nextVersion = $this->nextVersion($quotation, $incomingName);
+
+        foreach ($replacedMedia as $media) {
+            $media->setCustomProperty(Quotation::ESECUTIVO_VERSION_PROPERTY, $nextVersion);
+            $media->setAttribute('collection_name', 'storico');
+            $media->save();
+
+            $nextVersion++;
+        }
+
+        return $storedMedia;
+    }
+
+    private function nextVersion(Quotation $quotation, string $incomingName): int
+    {
+        $latestVersion = 0;
+
+        foreach ($quotation->getMedia('storico') as $media) {
+            if (mb_strtolower((string) $media->getAttributeValue('name')) !== $incomingName) {
+                continue;
+            }
+
+            $version = $media->getCustomProperty(Quotation::ESECUTIVO_VERSION_PROPERTY);
+
+            if (is_int($version)) {
+                $latestVersion = max($latestVersion, $version);
+            }
+        }
+
+        return $latestVersion + 1;
     }
 }

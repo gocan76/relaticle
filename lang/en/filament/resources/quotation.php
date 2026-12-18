@@ -81,6 +81,7 @@ return [
             'price_per_square_meter' => 'Price per m²',
         ],
         'attachments' => [
+            'version' => 'Version',
             'name' => 'File',
             'size' => 'Size',
             'created_at' => 'Added on',

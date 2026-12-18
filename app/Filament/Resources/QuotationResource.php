@@ -48,6 +48,7 @@ use Illuminate\Support\Str;
 use League\Flysystem\UnableToCheckFileExistence;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
@@ -417,7 +418,15 @@ final class QuotationResource extends Resource
                 $name = Str::limit(self::mediaDisplayName($media), 50, '…');
 
                 if (($createdAt = $media->getAttributeValue('created_at')) instanceof DateTimeInterface) {
-                    $name .= "\n" . $createdAt->format('d/m/Y H:i');
+                    $name .= "\n".$createdAt->format('d/m/Y H:i');
+                }
+
+                if ($component->getCollection() === 'storico') {
+                    $version = self::mediaVersion($media);
+
+                    if ($version !== null) {
+                        $name = $version."\n".$name;
+                    }
                 }
 
                 return [
@@ -429,7 +438,55 @@ final class QuotationResource extends Resource
             });
 
         if ($collection === 'esecutivo') {
-            $field->saveUploadedFileUsing(self::overwriteEsecutivoFile());
+            $field
+                ->saveUploadedFileUsing(self::overwriteEsecutivoFile())
+                ->saveRelationshipsUsing(static function (SpatieMediaLibraryFileUpload $component): void {
+                    $component->saveUploadedFiles();
+                    $component->deleteAbandonedFiles();
+                });
+        }
+
+        if ($collection === 'storico') {
+            $field
+                ->loadStateFromRelationshipsUsing(static function (SpatieMediaLibraryFileUpload $component, HasMedia $record): void {
+                    /** @var Model&HasMedia $record */
+                    $media = $record->load('media')->getMedia('storico')
+                        ->sortBy(
+                            static fn (Media $media): string => mb_strtolower(self::mediaDisplayName($media)),
+                            SORT_NATURAL,
+                        )
+                        ->values()
+                        ->mapWithKeys(static fn (Media $media): array => [
+                            (string) $media->getAttributeValue('uuid') => (string) $media->getAttributeValue('uuid'),
+                        ])
+                        ->all();
+
+                    $component->rawState($media);
+                })
+                ->saveRelationshipsUsing(static function (SpatieMediaLibraryFileUpload $component): void {
+                    $record = $component->getRecord();
+
+                    if ($record instanceof Quotation) {
+                        $oldUuids = array_keys((array) $component->getOldRawState());
+                        $newlyArchivedMedia = $record->getMedia('storico')
+                            ->whereNotIn('uuid', $oldUuids)
+                            ->filter(static fn (Media $media): bool => is_int($media->getCustomProperty(Quotation::ESECUTIVO_VERSION_PROPERTY)))
+                            ->mapWithKeys(static function (Media $media): array {
+                                $uuid = (string) $media->getAttributeValue('uuid');
+
+                                return [$uuid => $uuid];
+                            })
+                            ->all();
+
+                        $component->rawState([
+                            ...(array) $component->getRawState(),
+                            ...$newlyArchivedMedia,
+                        ]);
+                    }
+
+                    $component->deleteAbandonedFiles();
+                    $component->saveUploadedFiles();
+                });
         }
 
         return $field;
@@ -445,6 +502,13 @@ final class QuotationResource extends Resource
         }
 
         return $name;
+    }
+
+    public static function mediaVersion(Media $media): ?string
+    {
+        $version = $media->getCustomProperty(Quotation::ESECUTIVO_VERSION_PROPERTY);
+
+        return is_int($version) && $version > 0 ? "v.{$version}" : null;
     }
 
     private static function hasDuplicateEsecutivoFiles(Quotation $record, mixed $state): bool
