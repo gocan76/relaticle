@@ -167,6 +167,7 @@ final class EmailCampaignResource extends Resource
                     ViewAction::make(),
                     self::editAction(),
                     self::sendAction(),
+                    self::resendAction(),
                     DeleteAction::make(),
                 ]),
             ])
@@ -209,6 +210,30 @@ final class EmailCampaignResource extends Resource
                     ->count(),
             ]))
             ->successNotificationTitle(__('filament/resources/email_campaign.actions.send.success'))
+            ->action(function (EmailCampaign $record): void {
+                /** @var User $user */
+                $user = auth()->user();
+
+                resolve(SendEmailCampaign::class)->execute($user, $record);
+            });
+    }
+
+    public static function resendAction(): Action
+    {
+        return Action::make('resend')
+            ->label(__('filament/resources/email_campaign.actions.resend.label'))
+            ->icon('heroicon-o-arrow-path')
+            ->color('primary')
+            ->visible(fn (EmailCampaign $record): bool => $record->status === EmailCampaignStatus::Sent)
+            ->requiresConfirmation()
+            ->modalHeading(__('filament/resources/email_campaign.actions.resend.confirm_heading'))
+            ->modalDescription(fn (EmailCampaign $record): string => __('filament/resources/email_campaign.actions.resend.confirm_description', [
+                'count' => $record->recipients()
+                    ->whereNotNull('recipient_email')
+                    ->where('recipient_email', '!=', '')
+                    ->count(),
+            ]))
+            ->successNotificationTitle(__('filament/resources/email_campaign.actions.resend.success'))
             ->action(function (EmailCampaign $record): void {
                 /** @var User $user */
                 $user = auth()->user();

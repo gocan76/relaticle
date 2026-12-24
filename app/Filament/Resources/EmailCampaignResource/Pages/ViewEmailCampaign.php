@@ -25,6 +25,7 @@ final class ViewEmailCampaign extends ViewRecord
                 ->icon('heroicon-o-pencil-square')
                 ->label(__('filament/resources/email_campaign.pages.view.actions.edit.label')),
             EmailCampaignResource::sendAction(),
+            EmailCampaignResource::resendAction(),
             DeleteAction::make(),
         ];
     }

@@ -16,6 +16,8 @@ final readonly class SendEmailCampaign
     /**
      * Send a campaign. When a user is provided the send is gated by the
      * campaign policy; the scheduler passes null for system-initiated sends.
+     * Already-sent campaigns are re-sent by resetting their recipients to
+     * pending before dispatching.
      */
     public function execute(?User $user, EmailCampaign $campaign): EmailCampaign
     {
@@ -23,11 +25,25 @@ final readonly class SendEmailCampaign
             abort_unless($user->can('send', $campaign), 403);
         }
 
-        if (! in_array($campaign->status, [EmailCampaignStatus::Draft, EmailCampaignStatus::Scheduled], true)) {
+        $resend = $campaign->status === EmailCampaignStatus::Sent;
+
+        if (! in_array($campaign->status, [
+            EmailCampaignStatus::Draft,
+            EmailCampaignStatus::Scheduled,
+            EmailCampaignStatus::Sent,
+        ], true)) {
             return $campaign;
         }
 
         abort_if(trim((string) $campaign->subject) === '' || trim((string) $campaign->body) === '', 422, 'Campaign subject and body are required before sending.');
+
+        if ($resend) {
+            $campaign->recipients()->update([
+                'status' => EmailCampaignRecipientStatus::Pending->value,
+                'sent_at' => null,
+                'error' => null,
+            ]);
+        }
 
         $recipientIds = $campaign->recipients()
             ->where('status', EmailCampaignRecipientStatus::Pending->value)

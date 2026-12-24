@@ -108,6 +108,12 @@ return [
             'confirm_description' => 'This will send the email to :count companies with an email address.',
             'success' => 'Campaign queued for sending.',
         ],
+        'resend' => [
+            'label' => 'Resend',
+            'confirm_heading' => 'Resend this campaign?',
+            'confirm_description' => 'This will send the email again to :count companies with an email address.',
+            'success' => 'Campaign queued for resending.',
+        ],
     ],
 
     'pages' => [

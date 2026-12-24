@@ -107,6 +107,12 @@ return [
             'confirm_description' => 'L\'email sera envoyé à :count entreprises disposant d\'une adresse email.',
             'success' => 'Campagne mise en file d\'envoi.',
         ],
+        'resend' => [
+            'label' => 'Renvoyer',
+            'confirm_heading' => 'Renvoyer cette campagne ?',
+            'confirm_description' => 'L\'email sera renvoyé à :count entreprises disposant d\'une adresse email.',
+            'success' => 'Campagne mise en file de renvoi.',
+        ],
     ],
 
     'pages' => [
