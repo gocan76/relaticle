@@ -256,12 +256,10 @@ final class QuotationResource extends Resource
                 TagsInput::make('cc')
                     ->label(__('filament/resources/quotation.actions.send.cc_label'))
                     ->placeholder(__('filament/resources/quotation.actions.send.cc_placeholder'))
-                    ->rules(['array'])
                     ->columnSpanFull(),
                 TagsInput::make('bcc')
                     ->label(__('filament/resources/quotation.actions.send.bcc_label'))
                     ->placeholder(__('filament/resources/quotation.actions.send.bcc_placeholder'))
-                    ->rules(['array'])
                     ->columnSpanFull(),
             ])
             ->successNotificationTitle(__('filament/resources/quotation.actions.send.success'))
