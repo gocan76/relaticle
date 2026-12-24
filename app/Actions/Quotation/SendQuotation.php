@@ -12,6 +12,8 @@ use App\Support\CompanyEmailResolver;
 
 final readonly class SendQuotation
 {
+    private const DEFAULT_BCC = ['info@onupservice.com'];
+
     public function execute(User $user, Quotation $quotation, string $message, array $cc = [], array $bcc = []): Quotation
     {
         abort_unless($user->can('send', $quotation), 403);
@@ -38,7 +40,7 @@ final readonly class SendQuotation
             $email,
             $message,
             self::validAddresses($cc),
-            self::validAddresses($bcc),
+            self::validAddresses([...$bcc, ...self::DEFAULT_BCC]),
         );
 
         return $quotation->refresh();
@@ -53,6 +55,7 @@ final readonly class SendQuotation
         return collect($addresses)
             ->map(fn (mixed $address): string => trim((string) $address))
             ->filter(fn (string $address): bool => filter_var($address, FILTER_VALIDATE_EMAIL) !== false)
+            ->unique()
             ->values()
             ->all();
     }

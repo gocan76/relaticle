@@ -41,6 +41,23 @@ it('marks the quotation as sent and queues the email', function (): void {
     Queue::assertPushed(SendQuotationEmailJob::class, fn (SendQuotationEmailJob $job): bool => $job->message === 'Custom message');
 });
 
+it('always adds the default bcc recipient to the queued email', function (): void {
+    Queue::fake();
+
+    $company = Company::factory()->create(['team_id' => $this->team->getKey()]);
+    $company->saveCustomFields(['email' => ['info@acme.test']]);
+
+    $quotation = Quotation::factory()->create([
+        'team_id' => $this->team->getKey(),
+        'company_id' => $company->getKey(),
+        'status' => QuotationStatus::Draft,
+    ]);
+
+    resolve(SendQuotation::class)->execute($this->user, $quotation, 'Custom message');
+
+    Queue::assertPushed(SendQuotationEmailJob::class, fn (SendQuotationEmailJob $job): bool => in_array('info@onupservice.com', $job->bcc, true));
+});
+
 it('aborts when the company has no email', function (): void {
     $company = Company::factory()->create(['team_id' => $this->team->getKey()]);
 
