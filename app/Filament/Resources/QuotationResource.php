@@ -30,6 +30,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -252,13 +253,29 @@ final class QuotationResource extends Resource
                     ->autofocus()
                     ->rows(6)
                     ->columnSpanFull(),
+                TagsInput::make('cc')
+                    ->label(__('filament/resources/quotation.actions.send.cc_label'))
+                    ->placeholder(__('filament/resources/quotation.actions.send.cc_placeholder'))
+                    ->rules(['array'])
+                    ->columnSpanFull(),
+                TagsInput::make('bcc')
+                    ->label(__('filament/resources/quotation.actions.send.bcc_label'))
+                    ->placeholder(__('filament/resources/quotation.actions.send.bcc_placeholder'))
+                    ->rules(['array'])
+                    ->columnSpanFull(),
             ])
             ->successNotificationTitle(__('filament/resources/quotation.actions.send.success'))
             ->action(function (Quotation $record, array $data): void {
                 /** @var User $user */
                 $user = auth()->user();
 
-                resolve(SendQuotation::class)->execute($user, $record, $data['message']);
+                resolve(SendQuotation::class)->execute(
+                    $user,
+                    $record,
+                    $data['message'],
+                    $data['cc'] ?? [],
+                    $data['bcc'] ?? [],
+                );
             });
     }
 

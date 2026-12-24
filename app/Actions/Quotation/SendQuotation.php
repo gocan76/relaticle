@@ -12,7 +12,7 @@ use App\Support\CompanyEmailResolver;
 
 final readonly class SendQuotation
 {
-    public function execute(User $user, Quotation $quotation, string $message): Quotation
+    public function execute(User $user, Quotation $quotation, string $message, array $cc = [], array $bcc = []): Quotation
     {
         abort_unless($user->can('send', $quotation), 403);
 
@@ -33,8 +33,27 @@ final readonly class SendQuotation
             'sent_at' => now(),
         ]);
 
-        SendQuotationEmailJob::dispatch($quotation->getKey(), $email, $message);
+        SendQuotationEmailJob::dispatch(
+            $quotation->getKey(),
+            $email,
+            $message,
+            self::validAddresses($cc),
+            self::validAddresses($bcc),
+        );
 
         return $quotation->refresh();
+    }
+
+    /**
+     * @param  array<int, string>  $addresses
+     * @return array<int, string>
+     */
+    private static function validAddresses(array $addresses): array
+    {
+        return collect($addresses)
+            ->map(fn (mixed $address): string => trim((string) $address))
+            ->filter(fn (string $address): bool => filter_var($address, FILTER_VALIDATE_EMAIL) !== false)
+            ->values()
+            ->all();
     }
 }

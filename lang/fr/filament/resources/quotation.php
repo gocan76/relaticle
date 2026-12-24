@@ -103,6 +103,10 @@ return [
             'email_subject' => 'Devis :number',
             'message_label' => 'Message',
             'message_default' => 'Veuillez trouver ci-joint le devis demandé.',
+            'cc_label' => 'Copie (CC)',
+            'cc_placeholder' => 'email@exemple.com',
+            'bcc_label' => 'Copie cachée (CCI)',
+            'bcc_placeholder' => 'email@exemple.com',
             'no_email' => 'Cette entreprise n\'a pas d\'adresse email enregistrée.',
         ],
         'edit' => [

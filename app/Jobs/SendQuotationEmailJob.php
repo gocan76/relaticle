@@ -20,6 +20,8 @@ final class SendQuotationEmailJob implements ShouldQueue
         public string $quotationId,
         public string $recipientEmail,
         public string $message,
+        public array $cc = [],
+        public array $bcc = [],
     ) {}
 
     public function handle(): void
@@ -32,6 +34,16 @@ final class SendQuotationEmailJob implements ShouldQueue
             return;
         }
 
-        Mail::to($this->recipientEmail)->send(new QuotationMail($quotation, $this->message));
+        $mail = Mail::to($this->recipientEmail);
+
+        if ($this->cc !== []) {
+            $mail->cc($this->cc);
+        }
+
+        if ($this->bcc !== []) {
+            $mail->bcc($this->bcc);
+        }
+
+        $mail->send(new QuotationMail($quotation, $this->message));
     }
 }

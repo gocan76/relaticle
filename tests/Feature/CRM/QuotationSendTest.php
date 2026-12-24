@@ -72,6 +72,31 @@ it('sends the quotation email to the resolved recipient', function (): void {
     });
 });
 
+it('sends the quotation email to cc and bcc recipients', function (): void {
+    Mail::fake();
+
+    $company = Company::factory()->create(['team_id' => $this->team->getKey()]);
+
+    $quotation = Quotation::factory()->create([
+        'team_id' => $this->team->getKey(),
+        'company_id' => $company->getKey(),
+    ]);
+
+    (new SendQuotationEmailJob(
+        $quotation->getKey(),
+        'info@acme.test',
+        'Custom message',
+        ['cc@acme.test', 'second@acme.test'],
+        ['bcc@acme.test'],
+    ))->handle();
+
+    Mail::assertSent(QuotationMail::class, function (QuotationMail $mail): bool {
+        return $mail->hasCc('cc@acme.test')
+            && $mail->hasCc('second@acme.test')
+            && $mail->hasBcc('bcc@acme.test');
+    });
+});
+
 it('renders the custom message in the email body', function (): void {
     $company = Company::factory()->create(['team_id' => $this->team->getKey()]);
 

@@ -104,6 +104,10 @@ return [
             'email_subject' => 'Quotation :number',
             'message_label' => 'Message',
             'message_default' => 'Please find attached the requested quotation.',
+            'cc_label' => 'CC',
+            'cc_placeholder' => 'email@example.com',
+            'bcc_label' => 'BCC',
+            'bcc_placeholder' => 'email@example.com',
             'no_email' => 'This company has no email address on file.',
         ],
         'edit' => [
