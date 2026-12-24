@@ -20,14 +20,14 @@ beforeEach(function (): void {
     Filament::setTenant($this->team);
 });
 
-it('resends a sent campaign and resets its recipients to pending', function (): void {
+it('resends a campaign and resets its recipients to pending', function (EmailCampaignStatus $status): void {
     Bus::fake();
 
     $company = Company::factory()->create(['team_id' => $this->team->getKey()]);
 
     $campaign = EmailCampaign::factory()->create([
         'team_id' => $this->team->getKey(),
-        'status' => EmailCampaignStatus::Sent,
+        'status' => $status,
     ]);
 
     $recipient = EmailCampaignRecipient::factory()->create([
@@ -50,19 +50,7 @@ it('resends a sent campaign and resets its recipients to pending', function (): 
         ->and($recipient->error)->toBeNull();
 
     Bus::assertBatched(fn (PendingBatchFake $batch): bool => $batch->name === "email-campaign:{$campaign->getKey()}");
-});
-
-it('does not resend a campaign that is already sending', function (): void {
-    Bus::fake();
-
-    $campaign = EmailCampaign::factory()->create([
-        'team_id' => $this->team->getKey(),
-        'status' => EmailCampaignStatus::Sending,
-    ]);
-
-    $result = resolve(SendEmailCampaign::class)->execute($this->user, $campaign);
-
-    expect($result->status)->toBe(EmailCampaignStatus::Sending);
-
-    Bus::assertNothingBatched();
-});
+})->with([
+    EmailCampaignStatus::Sent,
+    EmailCampaignStatus::Sending,
+]);

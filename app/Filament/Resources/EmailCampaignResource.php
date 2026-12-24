@@ -224,7 +224,7 @@ final class EmailCampaignResource extends Resource
             ->label(__('filament/resources/email_campaign.actions.resend.label'))
             ->icon('heroicon-o-arrow-path')
             ->color('primary')
-            ->visible(fn (EmailCampaign $record): bool => $record->status === EmailCampaignStatus::Sent)
+            ->visible(fn (EmailCampaign $record): bool => in_array($record->status, [EmailCampaignStatus::Sending, EmailCampaignStatus::Sent], true))
             ->requiresConfirmation()
             ->modalHeading(__('filament/resources/email_campaign.actions.resend.confirm_heading'))
             ->modalDescription(fn (EmailCampaign $record): string => __('filament/resources/email_campaign.actions.resend.confirm_description', [
