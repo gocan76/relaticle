@@ -54,3 +54,37 @@ it('resends a campaign and resets its recipients to pending', function (EmailCam
     EmailCampaignStatus::Sent,
     EmailCampaignStatus::Sending,
 ]);
+
+it('sends the email only to selected recipients', function (): void {
+    Bus::fake();
+
+    $company = Company::factory()->create(['team_id' => $this->team->getKey()]);
+
+    $campaign = EmailCampaign::factory()->create([
+        'team_id' => $this->team->getKey(),
+        'status' => EmailCampaignStatus::Draft,
+    ]);
+
+    $selected = EmailCampaignRecipient::factory()->create([
+        'team_id' => $this->team->getKey(),
+        'campaign_id' => $campaign->getKey(),
+        'company_id' => $company->getKey(),
+        'recipient_email' => 'selected@acme.test',
+        'status' => EmailCampaignRecipientStatus::Pending,
+        'selected' => true,
+    ]);
+
+    EmailCampaignRecipient::factory()->create([
+        'team_id' => $this->team->getKey(),
+        'campaign_id' => $campaign->getKey(),
+        'company_id' => $company->getKey(),
+        'recipient_email' => 'deselected@acme.test',
+        'status' => EmailCampaignRecipientStatus::Pending,
+        'selected' => false,
+    ]);
+
+    resolve(SendEmailCampaign::class)->execute($this->user, $campaign);
+
+    Bus::assertBatched(fn (PendingBatchFake $batch): bool => $batch->jobs->count() === 1
+        && $batch->jobs->first()->recipientId === $selected->getKey());
+});

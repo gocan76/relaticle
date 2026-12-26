@@ -41,6 +41,7 @@ final readonly class SendEmailCampaign
         }
 
         $recipientIds = $campaign->recipients()
+            ->where('selected', true)
             ->where('status', EmailCampaignRecipientStatus::Pending->value)
             ->whereNotNull('recipient_email')
             ->where('recipient_email', '!=', '')

@@ -86,6 +86,9 @@ return [
         'recipient_email' => [
             'label' => 'Email',
         ],
+        'selected' => [
+            'label' => 'Sélectionné',
+        ],
         'recipient_status' => [
             'label' => 'Statut',
         ],

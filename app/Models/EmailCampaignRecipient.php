@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $recipient_name
  * @property string|null $error
  * @property Carbon|null $sent_at
+ * @property bool $selected
  * @property-read EmailCampaign $campaign
  * @property-read Company|null $company
  */
@@ -29,6 +30,7 @@ use Illuminate\Support\Carbon;
     'company_id',
     'recipient_email',
     'recipient_name',
+    'selected',
     'status',
     'error',
     'sent_at',
@@ -46,6 +48,7 @@ final class EmailCampaignRecipient extends Model
         return [
             'status' => EmailCampaignRecipientStatus::class,
             'sent_at' => 'datetime',
+            'selected' => 'boolean',
         ];
     }
 

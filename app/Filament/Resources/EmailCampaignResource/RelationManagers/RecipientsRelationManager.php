@@ -6,6 +6,7 @@ namespace App\Filament\Resources\EmailCampaignResource\RelationManagers;
 
 use App\Enums\EmailCampaignRecipientStatus;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Tables\Columns\CheckboxColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -25,6 +26,9 @@ final class RecipientsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('recipient_name')
             ->columns([
+                CheckboxColumn::make('selected')
+                    ->label(__('filament/resources/email_campaign.fields.selected.label'))
+                    ->sortable(),
                 TextColumn::make('recipient_name')
                     ->label(__('filament/resources/email_campaign.fields.recipient_name.label'))
                     ->searchable(),

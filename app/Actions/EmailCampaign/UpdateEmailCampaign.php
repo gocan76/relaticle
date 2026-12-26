@@ -60,6 +60,7 @@ final readonly class UpdateEmailCampaign
                 'company_id' => $recipient['company']->getKey(),
                 'recipient_name' => $recipient['company']->name,
                 'recipient_email' => $recipient['email'],
+                'selected' => true,
             ]);
         }
     }
