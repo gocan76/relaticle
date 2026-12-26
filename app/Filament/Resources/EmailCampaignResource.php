@@ -205,6 +205,7 @@ final class EmailCampaignResource extends Resource
             ->modalHeading(__('filament/resources/email_campaign.actions.send.confirm_heading'))
             ->modalDescription(fn (EmailCampaign $record): string => __('filament/resources/email_campaign.actions.send.confirm_description', [
                 'count' => $record->recipients()
+                    ->where('selected', true)
                     ->whereNotNull('recipient_email')
                     ->where('recipient_email', '!=', '')
                     ->count(),
@@ -229,6 +230,7 @@ final class EmailCampaignResource extends Resource
             ->modalHeading(__('filament/resources/email_campaign.actions.resend.confirm_heading'))
             ->modalDescription(fn (EmailCampaign $record): string => __('filament/resources/email_campaign.actions.resend.confirm_description', [
                 'count' => $record->recipients()
+                    ->where('selected', true)
                     ->whereNotNull('recipient_email')
                     ->where('recipient_email', '!=', '')
                     ->count(),
