@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources;
 
+use App\Actions\EmailCampaign\DuplicateEmailCampaign;
 use App\Actions\EmailCampaign\SendEmailCampaign;
 use App\Actions\EmailCampaign\UpdateEmailCampaign;
 use App\Enums\EmailCampaignRecipientStatus;
@@ -167,6 +168,7 @@ final class EmailCampaignResource extends Resource
                     ViewAction::make(),
                     self::editAction(),
                     self::sendAction(),
+                    self::duplicateAction(),
                     self::resendAction(),
                     DeleteAction::make(),
                 ]),
@@ -241,6 +243,23 @@ final class EmailCampaignResource extends Resource
                 $user = auth()->user();
 
                 resolve(SendEmailCampaign::class)->execute($user, $record);
+            });
+    }
+
+    public static function duplicateAction(): Action
+    {
+        return Action::make('duplicate')
+            ->label(__('filament/resources/email_campaign.actions.duplicate.label'))
+            ->icon('heroicon-o-square-2-stack')
+            ->color('gray')
+            ->successNotificationTitle(__('filament/resources/email_campaign.actions.duplicate.success'))
+            ->action(function (EmailCampaign $record, Action $action): void {
+                /** @var User $user */
+                $user = auth()->user();
+
+                $duplicate = resolve(DuplicateEmailCampaign::class)->execute($user, $record);
+
+                $action->redirect(EmailCampaignResource::getUrl('view', ['record' => $duplicate]));
             });
     }
 

@@ -117,6 +117,10 @@ return [
             'confirm_description' => 'This will send the email again to :count companies with an email address.',
             'success' => 'Campaign queued for resending.',
         ],
+        'duplicate' => [
+            'label' => 'Duplicate',
+            'success' => 'Campaign duplicated.',
+        ],
     ],
 
     'pages' => [

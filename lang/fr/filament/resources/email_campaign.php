@@ -116,6 +116,10 @@ return [
             'confirm_description' => 'L\'email sera renvoyé à :count entreprises disposant d\'une adresse email.',
             'success' => 'Campagne mise en file de renvoi.',
         ],
+        'duplicate' => [
+            'label' => 'Dupliquer',
+            'success' => 'Campagne dupliquée.',
+        ],
     ],
 
     'pages' => [
