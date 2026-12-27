@@ -36,6 +36,16 @@ enum CompanyField: string
     case EMAIL = 'email';
 
     /**
+     * Email 2: Secondary contact email of the company
+     */
+    case EMAIL_2 = 'email_2';
+
+    /**
+     * Email 3: Additional contact email of the company
+     */
+    case EMAIL_3 = 'email_3';
+
+    /**
      * Phone: Primary phone number of the company
      */
     case PHONE = 'phone';
@@ -62,7 +72,9 @@ enum CompanyField: string
             self::DOMAINS => 'Domains',
             self::LINKEDIN => 'LinkedIn',
             self::ADDRESS => 'Address',
-            self::EMAIL => 'Email',
+            self::EMAIL => 'Email 1',
+            self::EMAIL_2 => 'Email 2',
+            self::EMAIL_3 => 'Email 3',
             self::PHONE => 'Phone',
             self::SECTOR => 'Sector',
             self::EMPLOYEES => 'Employees',
@@ -76,7 +88,7 @@ enum CompanyField: string
             self::ICP => CustomFieldType::TOGGLE->value,
             self::DOMAINS, self::LINKEDIN => CustomFieldType::LINK->value,
             self::ADDRESS => CustomFieldType::TEXT->value,
-            self::EMAIL => CustomFieldType::EMAIL->value,
+            self::EMAIL, self::EMAIL_2, self::EMAIL_3 => CustomFieldType::EMAIL->value,
             self::PHONE => CustomFieldType::PHONE->value,
             self::SECTOR => CustomFieldType::SELECT->value,
             self::EMPLOYEES => CustomFieldType::NUMBER->value,
@@ -133,6 +145,8 @@ enum CompanyField: string
             self::LINKEDIN => 'URL to the company\'s LinkedIn profile',
             self::ADDRESS => 'Street address of the company',
             self::EMAIL => 'Primary contact email of the company',
+            self::EMAIL_2 => 'Secondary contact email of the company',
+            self::EMAIL_3 => 'Additional contact email of the company',
             self::PHONE => 'Primary phone number of the company',
             self::SECTOR => 'Industry sector the company operates in',
             self::EMPLOYEES => 'Number of employees at the company',

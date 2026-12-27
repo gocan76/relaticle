@@ -26,6 +26,8 @@ final class BackfillCompanyCustomFieldsCommand extends Command
     private const array FIELDS = [
         CompanyCustomField::ADDRESS,
         CompanyCustomField::EMAIL,
+        CompanyCustomField::EMAIL_2,
+        CompanyCustomField::EMAIL_3,
         CompanyCustomField::PHONE,
         CompanyCustomField::SECTOR,
         CompanyCustomField::EMPLOYEES,
