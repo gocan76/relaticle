@@ -18,7 +18,7 @@ return new class extends Migration
         // The primary email custom field is now displayed as "Email 1".
         CustomField::query()
             ->withoutGlobalScopes()
-            ->where('entity_type', Company::class)
+            ->where('entity_type', (new Company)->getMorphClass())
             ->where('code', 'email')
             ->update(['name' => 'Email 1']);
 
@@ -34,7 +34,7 @@ return new class extends Migration
                     $exists = CustomField::query()
                         ->withoutGlobalScope(CustomFieldsActivableScope::class)
                         ->where('tenant_id', $teamId)
-                        ->where('entity_type', Company::class)
+                        ->where('entity_type', (new Company)->getMorphClass())
                         ->where('code', $enum->value)
                         ->exists();
 
@@ -52,7 +52,7 @@ return new class extends Migration
     {
         CustomField::query()
             ->withoutGlobalScopes()
-            ->where('entity_type', Company::class)
+            ->where('entity_type', (new Company)->getMorphClass())
             ->where('code', 'email')
             ->update(['name' => 'Email']);
     }

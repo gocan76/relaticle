@@ -36,7 +36,7 @@ it('creates the Email 1, Email 2 and Email 3 company fields for a new team', fun
     $names = CustomField::query()
         ->withoutGlobalScopes()
         ->where('tenant_id', $team->getKey())
-        ->where('entity_type', Company::class)
+        ->where('entity_type', (new Company)->getMorphClass())
         ->whereIn('code', ['email', 'email_2', 'email_3'])
         ->pluck('name', 'code');
 

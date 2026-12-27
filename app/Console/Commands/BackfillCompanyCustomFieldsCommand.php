@@ -63,7 +63,7 @@ final class BackfillCompanyCustomFieldsCommand extends Command
                     $exists = CustomField::query()
                         ->withoutGlobalScope(CustomFieldsActivableScope::class)
                         ->where('tenant_id', $teamId)
-                        ->where('entity_type', Company::class)
+                        ->where('entity_type', (new Company)->getMorphClass())
                         ->where('code', $enum->value)
                         ->exists();
 

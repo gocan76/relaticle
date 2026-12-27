@@ -18,7 +18,7 @@ return new class extends Migration
 
         CustomField::query()
             ->withoutGlobalScopes()
-            ->where('entity_type', Company::class)
+            ->where('entity_type', (new Company)->getMorphClass())
             ->whereNull('sort_order')
             ->get()
             ->each(function (CustomField $field) use ($order): void {
@@ -36,7 +36,7 @@ return new class extends Migration
     {
         CustomField::query()
             ->withoutGlobalScopes()
-            ->where('entity_type', Company::class)
+            ->where('entity_type', (new Company)->getMorphClass())
             ->update(['sort_order' => null]);
     }
 };
