@@ -17,6 +17,16 @@ it('labels the company email fields as Email 1, Email 2 and Email 3', function (
 
     expect(CompanyField::EMAIL_2->getFieldType())->toBe(CustomFieldType::EMAIL->value)
         ->and(CompanyField::EMAIL_3->getFieldType())->toBe(CustomFieldType::EMAIL->value);
+
+    $values = array_map(
+        static fn (CompanyField $case): string => $case->value,
+        CompanyField::cases(),
+    );
+
+    expect(array_search('email_2', $values, true))
+        ->toBe(array_search('email', $values, true) + 1)
+        ->and(array_search('email_3', $values, true))
+        ->toBe(array_search('email_2', $values, true) + 1);
 });
 
 it('creates the Email 1, Email 2 and Email 3 company fields for a new team', function (): void {
