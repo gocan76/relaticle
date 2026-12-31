@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\QuotationBalanceTerm;
 use App\Models\Company;
 use App\Models\Quotation;
 use App\Models\User;
@@ -26,7 +27,8 @@ it('generates an Easyfatt preventivo document', function (): void {
     $quotation = Quotation::factory()->for($company)->for($this->team)->create([
         'number' => 'Q-0001',
         'issued_at' => '2026-11-23',
-        'payment_name' => 'Bonifico bancario',
+        'deposit_percentage' => 50,
+        'balance_terms' => QuotationBalanceTerm::OnDelivery,
         'fornitura_items' => [
             ['description' => 'Cavo elettrico', 'unit' => 'm', 'quantity' => '10', 'unit_price' => 2.5],
         ],
@@ -48,7 +50,7 @@ it('generates an Easyfatt preventivo document', function (): void {
         ->and((string) $document->CustomerPostcode)->toBe('20100')
         ->and((string) $document->CustomerProvince)->toBe('MI')
         ->and((string) $document->CustomerCountry)->toBe('Italia')
-        ->and((string) $document->PaymentName)->toBe('Bonifico bancario');
+        ->and((string) $document->PaymentName)->toBe('Acconto 50% alla conferma - saldo alla consegna B.B.');
 
     $rows = $document->Rows->Row;
 

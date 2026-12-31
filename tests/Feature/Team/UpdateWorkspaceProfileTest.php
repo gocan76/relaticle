@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Actions\Team\UpdateWorkspaceProfile;
 use App\Enums\QuotationArea;
+use App\Enums\QuotationBalanceTerm;
 use App\Models\Company;
 use App\Models\Quotation;
 use App\Models\Team;
@@ -88,7 +89,8 @@ it('renders the workspace business info in the quotation pdf', function (): void
         'team_id' => $this->team->getKey(),
         'company_id' => $company->getKey(),
         'number' => 'Q-0001',
-        'payment_name' => Quotation::PAYMENT_METHOD_DEPOSIT_50,
+        'deposit_percentage' => 50,
+        'balance_terms' => QuotationBalanceTerm::OnDelivery,
         'fornitura_items' => [
             ['description' => 'Pannelli', 'unit' => 'pz', 'quantity' => '10', 'unit_price' => 20],
         ],
@@ -133,7 +135,8 @@ it('shows default bank details in the quotation pdf when the workspace has none'
         'team_id' => $this->team->getKey(),
         'company_id' => $company->getKey(),
         'number' => 'Q-0002',
-        'payment_name' => Quotation::PAYMENT_METHOD_DEPOSIT_50,
+        'deposit_percentage' => 50,
+        'balance_terms' => QuotationBalanceTerm::OnDelivery,
     ]);
 
     $html = view('pdf.quotation', [

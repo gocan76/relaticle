@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\QuotationBalanceTerm;
 use App\Enums\QuotationStatus;
 use App\Models\Company;
 use App\Models\Quotation;
@@ -102,7 +103,7 @@ test('quotation status is cast to enum', function () {
     expect($quotation->status)->toBe(QuotationStatus::Accepted);
 });
 
-test('deposit amount is half of the total', function () {
+test('deposit amount is a percentage of the total', function () {
     $quotation = Quotation::factory()->create([
         'fornitura_items' => [
             ['description' => 'Pannelli', 'unit' => 'pz', 'quantity' => '10', 'unit_price' => 20],
@@ -110,8 +111,19 @@ test('deposit amount is half of the total', function () {
         'installazione_amount' => 0,
         'trasferta_amount' => 0,
         'trasporto_amount' => 0,
+        'deposit_percentage' => 50,
     ]);
 
     expect($quotation->total_amount)->toBe(244.0)
         ->and($quotation->deposit_amount)->toBe(122.0);
+});
+
+test('payment method composes deposit percentage and balance term', function () {
+    $quotation = Quotation::factory()->create([
+        'deposit_percentage' => 50,
+        'balance_terms' => QuotationBalanceTerm::OnDelivery,
+    ]);
+
+    expect($quotation->payment_method)->toBe('Acconto 50% alla conferma - saldo alla consegna B.B.')
+        ->and($quotation->deposit_percentage_label)->toBe('50');
 });

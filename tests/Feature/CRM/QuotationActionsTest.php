@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Actions\Quotation\StoreQuotation;
 use App\Actions\Quotation\UpdateQuotation;
+use App\Enums\QuotationBalanceTerm;
 use App\Enums\QuotationStatus;
 use App\Models\Company;
 use App\Models\Quotation;
@@ -26,6 +27,8 @@ test('store quotation generates a number and assigns the team', function (): voi
         'installazione_amount' => 300,
         'trasferta_amount' => 0,
         'trasporto_amount' => 0,
+        'deposit_percentage' => 50,
+        'balance_terms' => QuotationBalanceTerm::OnDelivery,
     ]);
 
     expect($quotation->team_id)->toBe($user->currentTeam->getKey())
@@ -33,7 +36,10 @@ test('store quotation generates a number and assigns the team', function (): voi
         ->and($quotation->fornitura_amount)->toBe(250.0)
         ->and($quotation->subtotal_amount)->toBe(550.0)
         ->and($quotation->iva_amount)->toBe(121.0)
-        ->and($quotation->total_amount)->toBe(671.0);
+        ->and($quotation->total_amount)->toBe(671.0)
+        ->and($quotation->deposit_percentage)->toBe(50.0)
+        ->and($quotation->balance_terms)->toBe(QuotationBalanceTerm::OnDelivery)
+        ->and($quotation->payment_method)->toBe('Acconto 50% alla conferma - saldo alla consegna B.B.');
 });
 
 test('store quotation rejects a company from another team', function (): void {

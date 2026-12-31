@@ -8,6 +8,7 @@ use App\Actions\Quotation\SendQuotation;
 use App\Actions\Quotation\StoreEsecutivoMedia;
 use App\Actions\Quotation\UpdateQuotation;
 use App\Enums\QuotationArea;
+use App\Enums\QuotationBalanceTerm;
 use App\Enums\QuotationItemUnit;
 use App\Enums\QuotationStatus;
 use App\Filament\Resources\QuotationResource\Pages\ListQuotations;
@@ -85,20 +86,16 @@ final class QuotationResource extends Resource
                             ->options(QuotationStatus::class)
                             ->default(QuotationStatus::Draft)
                             ->required(),
-                        Select::make('payment_name')
-                            ->label(__('filament/resources/quotation.fields.payment_name.label'))
-                            ->options([
-                                Quotation::PAYMENT_METHOD_DEPOSIT_50 => Quotation::PAYMENT_METHOD_DEPOSIT_50,
-                                'Bonifico bancario' => 'Bonifico bancario',
-                                'Contanti' => 'Contanti',
-                                'Rimessa diretta' => 'Rimessa diretta',
-                                'Ricevuta bancaria' => 'Ricevuta bancaria',
-                                'Assegno' => 'Assegno',
-                                'Carta di credito' => 'Carta di credito',
-                                'Bollettino postale' => 'Bollettino postale',
-                                'RID' => 'RID',
-                            ])
-                            ->searchable()
+                        TextInput::make('deposit_percentage')
+                            ->label(__('filament/resources/quotation.fields.deposit_percentage.label'))
+                            ->numeric()
+                            ->minValue(0)
+                            ->maxValue(100)
+                            ->suffix('%')
+                            ->nullable(),
+                        Select::make('balance_terms')
+                            ->label(__('filament/resources/quotation.fields.balance_terms.label'))
+                            ->options(QuotationBalanceTerm::class)
                             ->nullable(),
                         DatePicker::make('issued_at')
                             ->label(__('filament/resources/quotation.fields.issued_at.label')),

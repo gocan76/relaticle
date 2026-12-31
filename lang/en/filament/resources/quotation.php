@@ -55,8 +55,11 @@ return [
         'notes' => [
             'label' => 'Notes',
         ],
-        'payment_name' => [
-            'label' => 'Payment Method',
+        'deposit_percentage' => [
+            'label' => 'Deposit',
+        ],
+        'balance_terms' => [
+            'label' => 'Balance',
         ],
         'subtotal' => [
             'label' => 'Subtotal',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\QuotationBalanceTerm;
 use App\Enums\QuotationItemUnit;
 use App\Enums\QuotationStatus;
 use App\Models\Concerns\HasTeam;
@@ -19,7 +20,8 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
  * @property QuotationStatus $status
- * @property string|null $payment_name
+ * @property float|null $deposit_percentage
+ * @property QuotationBalanceTerm|null $balance_terms
  * @property Carbon|null $issued_at
  * @property Carbon|null $valid_until
  * @property Carbon|null $sent_at
@@ -29,6 +31,8 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property-read float $iva_amount
  * @property-read float $total_amount
  * @property-read float $deposit_amount
+ * @property-read string|null $deposit_percentage_label
+ * @property-read string|null $payment_method
  */
 #[Fillable([
     'number',
@@ -37,7 +41,8 @@ use Spatie\MediaLibrary\InteractsWithMedia;
     'issued_at',
     'valid_until',
     'notes',
-    'payment_name',
+    'deposit_percentage',
+    'balance_terms',
     'sent_at',
     'fornitura_items',
     'installazione_amount',
@@ -58,12 +63,12 @@ final class Quotation extends Model implements HasMedia
 
     public const string ESECUTIVO_VERSION_PROPERTY = 'esecutivo_version';
 
-    public const string PAYMENT_METHOD_DEPOSIT_50 = 'Acconto 50% alla conferma - saldo alla consegna B.B.';
-
     protected function casts(): array
     {
         return [
             'status' => QuotationStatus::class,
+            'deposit_percentage' => 'float',
+            'balance_terms' => QuotationBalanceTerm::class,
             'issued_at' => 'date',
             'valid_until' => 'date',
             'sent_at' => 'datetime',
@@ -128,7 +133,44 @@ final class Quotation extends Model implements HasMedia
 
     public function getDepositAmountAttribute(): float
     {
-        return round($this->total_amount / 2, 2);
+        $percentage = (float) $this->deposit_percentage;
+
+        if ($percentage <= 0.0) {
+            return 0.0;
+        }
+
+        return round($this->total_amount * $percentage / 100, 2);
+    }
+
+    public function getDepositPercentageLabelAttribute(): ?string
+    {
+        if ($this->deposit_percentage === null) {
+            return null;
+        }
+
+        return self::formatPercentage((float) $this->deposit_percentage);
+    }
+
+    public function getPaymentMethodAttribute(): ?string
+    {
+        $percentage = $this->deposit_percentage === null ? null : (float) $this->deposit_percentage;
+        $balance = $this->balance_terms;
+
+        $parts = [];
+
+        if ($percentage !== null && $percentage > 0.0) {
+            $parts[] = 'Acconto '.self::formatPercentage($percentage).'% alla conferma';
+        }
+
+        if ($balance !== null) {
+            $parts[] = 'saldo '.$balance->getLabel();
+        }
+
+        if ($parts === []) {
+            return null;
+        }
+
+        return implode(' - ', $parts).' B.B.';
     }
 
     /**
@@ -149,6 +191,11 @@ final class Quotation extends Model implements HasMedia
                 'line_total' => round($this->parseQuantity($item['quantity']) * $unitPrice, 2),
             ];
         }, $this->fornitura_items ?? []);
+    }
+
+    private static function formatPercentage(float $value): string
+    {
+        return rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
     }
 
     private function parseDecimal(mixed $value): float

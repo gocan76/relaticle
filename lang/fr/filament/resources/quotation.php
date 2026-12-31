@@ -54,8 +54,11 @@ return [
         'notes' => [
             'label' => 'Notes',
         ],
-        'payment_name' => [
-            'label' => 'Moyen de paiement',
+        'deposit_percentage' => [
+            'label' => 'Acompte',
+        ],
+        'balance_terms' => [
+            'label' => 'Solde',
         ],
         'subtotal' => [
             'label' => 'Sous-total',

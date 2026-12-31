@@ -183,10 +183,10 @@
             : 'UNICREDIT IT 57 U 02008 33680 000107478057';
     @endphp
     <div class="payment">
-        @if (filled($quotation->payment_name))
-            <div><strong>Modalità di pagamento:</strong> {{ $quotation->payment_name }}</div>
-            @if ($quotation->payment_name === \App\Models\Quotation::PAYMENT_METHOD_DEPOSIT_50)
-                <div><strong>Acconto (50%):</strong> {{ number_format($quotation->deposit_amount, 2) }} &euro;</div>
+        @if (filled($quotation->payment_method))
+            <div><strong>Modalità di pagamento:</strong> {{ $quotation->payment_method }}</div>
+            @if (filled($quotation->deposit_percentage_label) && $quotation->deposit_amount > 0)
+                <div><strong>Acconto ({{ $quotation->deposit_percentage_label }}%):</strong> {{ number_format($quotation->deposit_amount, 2) }} &euro;</div>
             @endif
         @endif
         <div><strong>Coordinate bancarie:</strong> {{ $bankDetails }}</div>
@@ -202,7 +202,7 @@
         <p><strong>Stato delle Superfici:</strong> Le superfici di applicazione devono presentarsi lisce, integre, asciutte e prive di vernici sfoglianti, siliconi o residui. È inclusa la sola sgrassatura pre-posa; la rimozione di vecchie pellicole o residui di colla sarà quantificata a parte. Non si risponde di distacchi dovuti all'inidoneità o al degrado del supporto.</p>
         <p><strong>Logistica e Condizioni Meteo:</strong> Si presuppone un accesso libero e sicuro all'area di lavoro in orario diurno feriale. Eventuali noleggi di piattaforme aeree/trabattelli sono esclusi se non espressamente indicati. Per le pose in esterno, l'intervento è subordinato a condizioni meteo favorevoli (temperature tra +10°C e +30°C).</p>
         <p><strong>Garanzia e Rimozione:</strong> La durata del materiale segue le specifiche del produttore per esposizione verticale. La futura rimozione su pareti verniciate o cartongesso può comportare il distacco della pittura sottostante, evento non imputabile al fornitore.</p>
-        <p><strong>Validità e Pagamenti:</strong> Offerta valida 30 giorni. Acconto del 50% all'accettazione, saldo a fine lavori.</p>
+        <p><strong>Validità e Pagamenti:</strong> Offerta valida 30 giorni.@if (filled($quotation->payment_method)) {{ $quotation->payment_method }}@endif</p>
     </div>
 </body>
 </html>
